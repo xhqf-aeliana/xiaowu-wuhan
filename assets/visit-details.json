@@ -1,0 +1,536 @@
+{
+  "m-yct": {
+    "name": "黄鹤楼公园",
+    "description": "今天看到的黄鹤楼于 1985 年重建。登上顶层，可俯瞰武汉长江大桥和三镇江岸。也可以在园内走走，从蛇山看江景。",
+    "tickets": "日游成人票 70 元。优惠及演出票按景区公布的票种办理。",
+    "hours": "日游常规 08:30–18:00，17:00 停止售票。冬季及活动开放安排看景区公告。",
+    "transit": "坐地铁 5 号线到司门口黄鹤楼站，出站后沿黄鹤楼公园西门方向步行。",
+    "address": "武昌区蛇山西山坡特 1 号",
+    "photos": [
+      {
+        "src": "../assets/images/visit-yct-park.webp",
+        "caption": "黄鹤楼主楼",
+        "portrait": true,
+        "author": "MonsieurRoi",
+        "source": "https://commons.wikimedia.org/wiki/File:CN_-_Hubei_-_Wuhan_-_Kranichpagode.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      {
+        "src": "../assets/images/visit-yct-river.webp",
+        "caption": "从黄鹤楼俯瞰园区",
+        "author": "Yumeto",
+        "source": "https://commons.wikimedia.org/wiki/File:20231125_Wuhan_Yangtze_River_Bridge_seen_from_the_Yellow_Crane_Tower.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "sources": [
+      {
+        "name": "武汉市2026年景区门票价格清单",
+        "url": "https://fgw.wuhan.gov.cn/zfxxgk/zfxxgk_4/sysf/202604/P020260518549310243435.pdf#page=1"
+      },
+      {
+        "name": "《2026 武汉旅游产品手册》PDF 第 6–7 页"
+      }
+    ]
+  },
+  "m-hbmuseum": {
+    "name": "湖北省博物馆",
+    "tickets": "免费参观，按馆方规则实名预约。",
+    "hours": "常规周二至周日 09:00–17:00，16:00 停止入馆。周一闭馆，法定节假日和夜场看馆方公告。",
+    "transit": "坐地铁 8 号线到省博湖北日报站，出站后按预约入口指引前往。",
+    "address": "武昌区东湖路 160 号",
+    "photos": [
+      {
+        "src": "../assets/images/cover-hbmuseum.webp",
+        "caption": "湖北省博物馆馆舍航拍",
+        "credit": "《2026武汉旅游产品手册》PDF 第 180 页"
+      },
+      {
+        "src": "../assets/images/visit-hbmuseum-alt.webp",
+        "caption": "湖北省博物馆馆舍（2009 年摄）",
+        "author": "Fmwang",
+        "source": "https://commons.wikimedia.org/wiki/File:Hubei_Provincial_Museum_(7).jpg",
+        "license": "公有领域",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Hubei_Provincial_Museum_(7).jpg#Licensing"
+      }
+    ],
+    "sources": [
+      {
+        "name": "湖北省博物馆参观服务",
+        "url": "https://www.hbww.org.cn/fuwu/index.html"
+      },
+      {
+        "name": "《2026 武汉旅游产品手册》PDF 第 16 页"
+      }
+    ]
+  },
+  "m-zhiminli": {
+    "name": "江岸智民里 · SPU 社区",
+    "photos": [
+      {
+        "src": "../assets/images/zhiminli_real_opt.jpg",
+        "caption": "江岸智民里街巷",
+        "credit": "《数命SPU社区说明》实拍图"
+      }
+    ]
+  },
+  "m-whmuseum": {
+    "name": "武汉博物馆",
+    "tickets": "免费。个人常规参观无需预约，入馆时按要求核验证件。",
+    "hours": "常规周三至周一 09:00–17:00，16:30 停止入馆。周二闭馆。2026 年 12 月周六、周日延时至 20:30，20:00 停止入馆。",
+    "transit": "坐地铁 2 号线到汉口火车站，前往青年路 373 号。",
+    "address": "江汉区青年路 373 号",
+    "sources": [
+      {
+        "name": "武汉市文化和旅游局 · 武汉博物馆",
+        "url": "https://wlj.wuhan.gov.cn/zfxxgk/fdzdgknr/jgjj/zsdw/202008/t20200827_1437246.shtml"
+      },
+      {
+        "name": "2026 秋冬季周末延时公告",
+        "url": "https://3g.wuhan.gov.cn/hdjl/rdhy/202609/t20260905_2843817.shtml"
+      },
+      {
+        "name": "《2026 武汉旅游产品手册》PDF 第 18 页"
+      }
+    ],
+    "photos": [
+      {
+        "caption": "武汉博物馆大门（2008 年摄）",
+        "author": "猫猫的日记本",
+        "source": "https://commons.wikimedia.org/wiki/File:Wuhan_Museum_02_2008-03.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "src": "../assets/images/cover-whmuseum.webp"
+      }
+    ]
+  },
+  "m-jianghanguan": {
+    "name": "江汉关博物馆",
+    "tickets": "免费，需预约入馆。",
+    "hours": "周二至周日 09:00–17:00，16:00 停止入场。周一闭馆，法定节假日除外。",
+    "transit": "坐地铁 2 号线或 6 号线到江汉路站，往沿江大道 129 号方向走。",
+    "address": "江岸区沿江大道 129 号",
+    "photos": [
+      {
+        "src": "../assets/images/visit-jianghanguan-alt.webp",
+        "caption": "江汉关大楼旧影",
+        "author": "Mongol",
+        "source": "https://commons.wikimedia.org/wiki/File:China_Wuhan_Jianghanguan.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    ],
+    "sources": [
+      {
+        "name": "《2026 武汉旅游产品手册》PDF 第 19 页"
+      },
+      {
+        "name": "武汉市文化和旅游局 · 江汉关博物馆",
+        "url": "https://wlj.wuhan.gov.cn/zfxxgk/fdzdgknr/jgjj/zsdw/202008/t20200827_1437247.shtml"
+      }
+    ]
+  },
+  "m-qingchuan": {
+    "name": "晴川阁",
+    "tickets": "免费，按现场或馆方指引办理预约。",
+    "hours": "常规 09:00–17:00，16:30 停止入园。周一闭园。",
+    "transit": "可到地铁 6 号线琴台站，再沿龟山或汉阳江滩方向步行至晴川阁。公交可在晴川大道晴川阁站下车。",
+    "photos": [
+      {
+        "src": "../assets/images/visit-qingchuan.webp",
+        "caption": "晴川阁入口",
+        "portrait": true,
+        "author": "Sherbet",
+        "source": "https://commons.wikimedia.org/wiki/File:Qingchuan_Pavilion,_Hubei,_China.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/"
+      }
+    ],
+    "sources": [
+      {
+        "name": "武汉市文化和旅游局 · 晴川阁",
+        "url": "https://wlj.wuhan.gov.cn/zfxxgk/fdzdgknr/jgjj/zsdw/202008/t20200827_1437251.shtml"
+      },
+      {
+        "name": "武汉市公安局 · 龟山风景区交通",
+        "url": "https://gaj.wuhan.gov.cn/jmzx/jwdt/202403/t20240322_2376647.html"
+      }
+    ]
+  },
+  "m-hanyangzao": {
+    "name": "汉阳造文化创意产业园",
+    "transit": "坐地铁 6 号线到琴台站，从龟山北路方向前往汉阳造文创园。",
+    "address": "汉阳区龟北路 1 号",
+    "sources": [
+      {
+        "name": "武汉城建集团园区资料",
+        "url": "https://whucg.cn/industrial-real-estate/12895.html"
+      },
+      {
+        "name": "汉阳文旅 · 地铁交通",
+        "url": "https://hanyang.hmltec.com/index.php?c=show&id=136"
+      }
+    ],
+    "photos": [
+      {
+        "caption": "汉阳造文创园的齿轮标识",
+        "source": "https://hanyang.hmltec.com/index.php?c=show&id=9",
+        "sourceLabel": "汉阳文旅 · 汉阳造文化创意产业园",
+        "src": "../assets/images/cover-hanyangzao.webp"
+      }
+    ]
+  },
+  "m-jianghanlu": {
+    "name": "江汉路步行街",
+    "photos": [
+      {
+        "src": "../assets/images/visit-jianghanlu.webp",
+        "caption": "江汉路步行街街景",
+        "author": "螺钉",
+        "source": "https://commons.wikimedia.org/wiki/File:%E6%B1%9F%E6%B1%89%E8%B7%AF%E6%AD%A5%E8%A1%8C%E8%A1%97.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ]
+  },
+  "m-lihuangpi": {
+    "name": "黎黄陂路",
+    "photos": [
+      {
+        "src": "../assets/images/visit-lihuangpi.webp",
+        "caption": "黎黄陂路旁的巴公房子",
+        "author": "Windmemories",
+        "source": "https://commons.wikimedia.org/wiki/File:20240622_Banov_Mansion_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ]
+  },
+  "m-pinghe": {
+    "name": "平和打包厂旧址",
+    "photos": [
+      {
+        "src": "../assets/images/visit-pinghe.webp",
+        "caption": "平和打包厂旧址外立面",
+        "author": "Windmemories",
+        "source": "https://commons.wikimedia.org/wiki/File:20240622_Former_Site_of_Ping_He_Packaging_Factory_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ]
+  },
+  "m-xiananfang": {
+    "name": "咸安坊",
+    "photos": [
+      {
+        "src": "../assets/images/cover-xiananfang.webp",
+        "caption": "咸安坊红砖街区",
+        "credit": "《2026武汉旅游产品手册》PDF 第 64 页",
+        "portrait": true,
+        "focus": 76
+      }
+    ]
+  },
+  "m-scimuseum": {
+    "name": "湖北省科技馆",
+    "photos": [
+      {
+        "src": "../assets/images/cover-scimuseum.webp",
+        "caption": "湖北省科技馆馆内实景",
+        "credit": "《2026武汉旅游产品手册》PDF 第 132 页",
+        "portrait": true,
+        "focus": 68
+      }
+    ]
+  },
+  "m-skyrail": {
+    "name": "光谷空轨 · 光谷五路接驳",
+    "photos": [
+      {
+        "src": "../assets/images/cover-skyrail.webp",
+        "caption": "驶过花坡的光谷空轨列车",
+        "credit": "《2026武汉旅游产品手册》PDF 第 133 页",
+        "portrait": true,
+        "focus": 82
+      }
+    ]
+  },
+  "m-liangdao": {
+    "name": "粮道街",
+    "photos": [
+      {
+        "src": "../assets/images/cover-liangdao.webp",
+        "caption": "粮道街路牌与沿街小吃店",
+        "credit": "《2026武汉旅游产品手册》PDF 第 165 页",
+        "portrait": true,
+        "focus": 56
+      }
+    ]
+  },
+  "m-tanhualin": {
+    "name": "昙华林",
+    "photos": [
+      {
+        "src": "../assets/images/cover-tanhualin.webp",
+        "caption": "夜色下的昙华林",
+        "credit": "《2026武汉旅游产品手册》PDF 第 187 页",
+        "portrait": true
+      }
+    ]
+  },
+  "m-baqi": {
+    "name": "八七会议会址纪念馆",
+    "photos": [
+      {
+        "src": "../assets/images/cover-baqi.webp",
+        "caption": "八七会议会址纪念馆正门",
+        "credit": "《2026武汉旅游产品手册》PDF 第 91 页",
+        "portrait": true,
+        "focus": 70
+      }
+    ]
+  },
+  "m-mulan-tianchi": {
+    "name": "木兰天池",
+    "photos": [
+      {
+        "src": "../assets/images/cover-mulan-tianchi.webp",
+        "caption": "木兰天池水面和山林",
+        "credit": "《2026武汉旅游产品手册》PDF 第 11 页"
+      }
+    ]
+  },
+  "m-mulan-shan": {
+    "name": "木兰山",
+    "photos": [
+      {
+        "src": "../assets/images/cover-mulan-shan.webp",
+        "caption": "木兰山夜景",
+        "credit": "《2026武汉旅游产品手册》PDF 第 11 页"
+      }
+    ]
+  },
+  "m-mulan-grass": {
+    "name": "木兰草原",
+    "photos": [
+      {
+        "src": "../assets/images/cover-mulan-grass.webp",
+        "caption": "木兰草原景区的民宿夜景",
+        "credit": "《2026武汉旅游产品手册》PDF 第 11 页"
+      }
+    ]
+  },
+  "m-mulan-yunwu": {
+    "name": "木兰云雾山",
+    "photos": [
+      {
+        "src": "../assets/images/cover-mulan-yunwu.webp",
+        "caption": "木兰云雾山杜鹃花",
+        "credit": "《2026武汉旅游产品手册》PDF 第 11 页"
+      }
+    ]
+  },
+  "m-wenjin": {
+    "name": "问津书院",
+    "photos": [
+      {
+        "src": "../assets/images/cover-wenjin.webp",
+        "caption": "问津书院门庭",
+        "credit": "《2026武汉旅游产品手册》PDF 第 28 页"
+      }
+    ]
+  },
+  "m-zhangdu": {
+    "name": "涨渡湖湿地",
+    "photos": [
+      {
+        "src": "../assets/images/cover-zhangdu.webp",
+        "caption": "涨渡湖水上池杉林",
+        "credit": "《2026武汉旅游产品手册》PDF 第 124 页"
+      }
+    ]
+  },
+  "m-gardenexpo": {
+    "name": "武汉园博园",
+    "photos": [
+      {
+        "src": "../assets/images/cover-gardenexpo.webp",
+        "caption": "武汉园博园汉服游园活动",
+        "credit": "《2026武汉旅游产品手册》PDF 第 179 页",
+        "portrait": true
+      }
+    ]
+  },
+  "m-jiuzhen": {
+    "name": "九真山",
+    "photos": [
+      {
+        "src": "../assets/images/cover-jiuzhen.webp",
+        "caption": "九真山山间步道与建筑",
+        "credit": "《2026武汉旅游产品手册》PDF 第 118 页",
+        "portrait": true,
+        "focus": 26
+      }
+    ]
+  },
+  "m-houguan": {
+    "name": "后官湖湿地公园",
+    "photos": [
+      {
+        "src": "../assets/images/cover-houguan.webp",
+        "caption": "后官湖湿地公园湖岸",
+        "credit": "《2026武汉旅游产品手册》PDF 第 127 页"
+      }
+    ]
+  },
+  "m-bafen": {
+    "name": "八分山",
+    "photos": [
+      {
+        "src": "../assets/images/cover-bafen.webp",
+        "caption": "八分山晚霞",
+        "credit": "《2026武汉旅游产品手册》PDF 第 129 页"
+      }
+    ]
+  },
+  "m-gudesi": {
+    "name": "古德寺",
+    "photos": [
+      {
+        "caption": "古德寺砖石门楼",
+        "author": "Sherbet",
+        "source": "https://commons.wikimedia.org/wiki/File:Gude_Temple,_Wuhan,_Hubei,_China1.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "src": "../assets/images/cover-gudesi.webp"
+      }
+    ]
+  },
+  "m-eastlake": {
+    "name": "东湖听涛 · 梨园站",
+    "photos": [
+      {
+        "caption": "东湖听涛景区湖岸步道",
+        "source": "https://www.wuhan.gov.cn/sy/whyw/202209/t20220912_2039056.shtml",
+        "sourceLabel": "武汉市人民政府门户网 · 东湖听涛景区全面焕新",
+        "src": "../assets/images/cover-eastlake.webp"
+      }
+    ]
+  },
+  "m-guanggu-spu": {
+    "name": "光谷创新天地 · SPU 社区",
+    "photos": [
+      {
+        "caption": "光谷创新天地商业公园街区",
+        "source": "https://sw.wuhan.gov.cn/xwdt/mtbd/202510/t20251011_2657860.shtml",
+        "sourceLabel": "武汉市商务局 · 光谷商业，从此焕新",
+        "src": "../assets/images/cover-guanggu-spu.webp"
+      }
+    ]
+  },
+  "m-bridge": {
+    "name": "武汉长江大桥",
+    "photos": [
+      {
+        "caption": "横跨武昌蛇山与汉阳龟山的武汉长江大桥",
+        "source": "https://www.wuhan.gov.cn/sy/kwh/202210/t20221016_2059302.shtml",
+        "sourceLabel": "中国新闻网 · 武汉市人民政府门户网转载",
+        "src": "../assets/images/cover-bridge.webp"
+      }
+    ]
+  },
+  "m-hubuxiang": {
+    "name": "户部巷",
+    "photos": [
+      {
+        "caption": "户部巷入口牌楼",
+        "source": "https://sw.wuhan.gov.cn/xwdt/mtbd/202611/t20261103_2872974.shtml",
+        "sourceLabel": "武汉市商务局 · 户部巷",
+        "portrait": true,
+        "src": "../assets/images/cover-hubuxiang.webp",
+        "focus": 24
+      }
+    ]
+  },
+  "m-sanyang": {
+    "name": "汉口江滩 · 知音号",
+    "photos": [
+      {
+        "caption": "夜航长江的知音号",
+        "source": "https://news.cjn.cn/csqpd/wh_20004/202403/t4844437.htm",
+        "sourceLabel": "长江网 · 知音号供图",
+        "src": "../assets/images/cover-sanyang.webp"
+      }
+    ]
+  },
+  "m-guqintai": {
+    "name": "古琴台",
+    "photos": [
+      {
+        "caption": "武汉汉阳古琴台入口",
+        "source": "https://www.wuhan.gov.cn/zjwh/whly/202507/t20250727_2625295.shtml",
+        "sourceLabel": "武汉市人民政府门户网 · 古琴台",
+        "portrait": true,
+        "src": "../assets/images/cover-guqintai.webp",
+        "focus": 57
+      }
+    ]
+  },
+  "m-jinyinhu": {
+    "name": "金银湖湿地公园",
+    "photos": [
+      {
+        "caption": "金银湖国家城市湿地公园航拍",
+        "source": "https://www.dxh.gov.cn/YXLKG_16692/lyjd/jdjs/202401/t20240104_2336127.shtml",
+        "sourceLabel": "武汉市东西湖区人民政府 · 金银湖国家城市湿地公园",
+        "src": "../assets/images/cover-jinyinhu.webp"
+      }
+    ]
+  },
+  "m-longling": {
+    "name": "龙灵山生态公园",
+    "photos": [
+      {
+        "caption": "龙灵山生态公园的林间绿道",
+        "source": "https://hbj.wuhan.gov.cn/hjsj/ztzl/mryt/2022mryt/202206/t20220613_1986166.html",
+        "sourceLabel": "武汉市生态环境局 · 龙灵山生态公园",
+        "src": "../assets/images/cover-longling.webp"
+      }
+    ]
+  },
+  "m-hannan-airport": {
+    "name": "武汉汉南机场",
+    "photos": [
+      {
+        "caption": "武汉汉南通用机场航站楼",
+        "source": "https://news.cjn.cn/whpd/yw_19947/202410/t5010495.htm",
+        "sourceLabel": "长江网 · 武汉经开区微信公众号供图",
+        "src": "../assets/images/cover-hannan-airport.webp"
+      }
+    ]
+  },
+  "m-zhuwan": {
+    "name": "小朱湾",
+    "photos": [
+      {
+        "caption": "暮色中的江夏小朱湾",
+        "source": "https://www.wuhan.gov.cn/ztzl/23zt/fywh/202310/t20231007_2275271.shtml",
+        "sourceLabel": "武汉市人民政府门户网 · 飞阅江夏小朱湾",
+        "src": "../assets/images/cover-zhuwan.webp"
+      }
+    ]
+  },
+  "m-liangxiang": {
+    "name": "梁湖漫乡",
+    "photos": [
+      {
+        "caption": "梁湖漫乡水岸与皮划艇",
+        "source": "https://www.sohu.com/a/948695780_121123856",
+        "sourceLabel": "梁湖漫乡供图 · 景区游玩攻略",
+        "src": "../assets/images/cover-liangxiang.webp"
+      }
+    ]
+  }
+}

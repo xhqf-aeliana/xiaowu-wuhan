@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5eb">
+  <meta name="description" content="问小武、逛武汉、规划行程，了解数命 SPU 社区与 SAIG 大赛。">
+  <title>小武 · 武汉城市接待员</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#reception">
+        <img src="../assets/images/xiaowu_front_opt.jpg" width="40" height="40" alt="">
+        <div><strong>小武</strong><span data-copy="brand">武汉城市接待员</span></div>
+      </a>
+      <nav class="app-nav" aria-label="主导航">
+        <a href="#reception" data-nav="reception" aria-current="page"><span class="nav-icon" data-icon="home"></span><span data-copy="navHome">接待</span></a>
+        <a href="#wuhan" data-nav="wuhan"><span class="nav-icon" data-icon="city"></span><span data-copy="navWuhan">武汉</span></a>
+        <a href="#community" data-nav="community"><span class="nav-icon" data-icon="community"></span><span data-copy="navCommunity">社区</span></a>
+        <a href="#travel" data-nav="travel"><span class="nav-icon" data-icon="travel"></span><span data-copy="navTravel">行程</span></a>
+        <a href="#map" data-nav="map"><span class="nav-icon" data-icon="map"></span><span data-copy="navMap">导览</span></a>
+        <a href="#saig" data-nav="saig"><span class="nav-icon" data-icon="saig"></span><span data-copy="navSaig">赛事</span></a>
+      </nav>
+      <label class="language-control">
+        <span class="nav-icon" data-icon="language"></span>
+        <span class="sr-only" data-copy="language">接待语言</span>
+        <select id="lang-select">
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="en-US">English</option>
+          <option value="ja-JP">日本語</option>
+          <option value="ko-KR">한국어</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="shell main-content" id="main-content" tabindex="-1">
+    <section class="view home-layout" id="view-reception">
+      <div class="home-welcome">
+        <div class="welcome-hero">
+          <div class="welcome-content">
+            <p class="welcome-kicker" data-copy="welcomeKicker">武汉数命 SPU 城市 AI 接待员</p>
+            <h1 data-copy="welcome">你好，我是小武</h1>
+            <p data-copy="welcomeDesc">去哪逛、怎么走，和我聊聊就知道。</p>
+            <button class="button primary" type="button" id="btn-focus-chat"><span data-copy="ask">问小武</span><span aria-hidden="true">↘</span></button>
+          </div>
+          <img class="welcome-mascot" src="../assets/images/xiaowu_front_opt.jpg" width="187" height="280" alt="小武，蓝色江豚形象">
+        </div>
+        <div class="entry-grid" aria-label="接待服务">
+          <a class="entry-card" href="#wuhan" data-quick-cap="wuhan">
+            <span class="entry-icon" data-icon="city"></span>
+            <div><strong data-copy="entryWuhan">认识武汉</strong><span data-copy="entryWuhanDesc">三镇与城市地标</span></div>
+            <span class="entry-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="entry-card" href="#community" data-quick-cap="community">
+            <span class="entry-icon" data-icon="community"></span>
+            <div><strong data-copy="entryCommunity">探访 SPU 社区</strong><span data-copy="entryCommunityDesc">智民里与光谷</span></div>
+            <span class="entry-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="entry-card" href="#travel" data-quick-cap="travel">
+            <span class="entry-icon" data-icon="travel"></span>
+            <div><strong data-copy="entryTravel">规划武汉行程</strong><span data-copy="entryTravelDesc">半日到三日路书</span></div>
+            <span class="entry-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="entry-card" href="#saig" data-quick-cap="saig">
+            <span class="entry-icon" data-icon="saig"></span>
+            <div><strong data-copy="entrySaig">了解 SPU 与 SAIG</strong><span data-copy="entrySaigDesc">理念、赛题与赛程</span></div>
+            <span class="entry-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <section id="reception-chat" class="surface chat-panel" aria-labelledby="chat-title">
+        <div class="section-top">
+          <div><h2 id="chat-title" data-copy="chatTitle">想问点什么？</h2><p data-copy="chatSub">武汉怎么玩、社区怎么去、比赛何时开始。</p></div>
+          <div class="chat-actions-top">
+            <button class="voice-toggle" id="voice-auto" type="button" aria-pressed="true" aria-label="回答自动播报">
+              <span data-icon="speaker"></span><span id="voice-auto-text">自动播报开</span>
+            </button>
+            <button class="text-button" id="reset-chat" type="button" hidden data-copy="reset">清空</button>
+          </div>
+        </div>
+        <div id="chat-messages" class="chat-log" role="log" aria-label="对话消息" hidden></div>
+        <form id="chat-form" class="field-row" aria-labelledby="chat-title">
+          <label for="chat-input" class="sr-only" data-copy="ask">问小武</label>
+          <button class="voice-microphone" id="voice-microphone" type="button" aria-label="按住说话，或轻点开始语音输入" aria-describedby="voice-status" aria-pressed="false">
+            <span data-icon="microphone"></span>
+          </button>
+          <textarea id="chat-input" rows="1" autocomplete="off" maxlength="600" placeholder="例如，周一带长辈去哪里？" enterkeyhint="send" required></textarea>
+          <button class="button primary" id="btn-send-msg" type="submit" data-copy="send">发送</button>
+          <button class="button secondary" id="btn-stop-chat" type="button" hidden data-copy="stopChat">停止</button>
+        </form>
+        <div class="voice-feedback">
+          <p id="voice-status" role="status" aria-atomic="true">按住说话，松手提问，上滑取消。轻点也可开始。</p>
+          <button class="text-button" id="voice-cancel" type="button" hidden data-copy="cancelVoice">取消</button>
+        </div>
+        <p id="voice-transcript" class="voice-transcript" hidden></p>
+        <p id="chat-offline" class="chat-offline" hidden></p>
+        <div id="chat-prompts" class="chat-prompts" aria-label="试试这样问"></div>
+      </section>
+    </section>
+
+    <section class="view narrow-view" id="view-wuhan" hidden>
+      <div class="view-heading">
+        <div>
+          <h1 data-copy="entryWuhan">认识武汉</h1>
+          <p>长江与汉水在这里汇合。沿着两条江，可以走进汉口老街、武昌古城与汉阳的知音故地。</p>
+        </div>
+        <a class="button secondary" href="#map"><span data-icon="map"></span><span>手绘导览图</span></a>
+      </div>
+      <div class="town-grid">
+        <button class="town-card" data-town="汉口" type="button"><strong>汉口</strong><span>看开埠建筑，逛黎黄陂路和智民里</span><span aria-hidden="true">↘</span></button>
+        <button class="town-card" data-town="武昌" type="button"><strong>武昌</strong><span>登黄鹤楼，看省博，在东湖散步</span><span aria-hidden="true">↘</span></button>
+        <button class="town-card" data-town="汉阳" type="button"><strong>汉阳</strong><span>从古琴台走到晴川阁与江边</span><span aria-hidden="true">↘</span></button>
+      </div>
+      <div class="surface places-panel">
+        <div class="section-top"><h2>想去的地方</h2><span class="subtle" id="places-count"></span></div>
+        <label for="wuhan-search" class="sr-only">搜索景点</label>
+        <input id="wuhan-search" class="wide-input" type="search" autocomplete="off" placeholder="搜景点或地铁站" maxlength="64">
+        <div id="wuhan-filters" class="filter-row" aria-label="片区">
+          <button class="filter is-active" type="button" data-town="all" aria-pressed="true">全部</button>
+          <button class="filter" type="button" data-town="汉口" aria-pressed="false">汉口</button>
+          <button class="filter" type="button" data-town="武昌" aria-pressed="false">武昌</button>
+          <button class="filter" type="button" data-town="汉阳" aria-pressed="false">汉阳</button>
+          <button class="filter" type="button" data-town="光谷" aria-pressed="false">光谷</button>
+        </div>
+        <div id="wuhan-places" class="place-grid"></div>
+      </div>
+    </section>
+
+    <section class="view narrow-view" id="view-community" hidden>
+      <div class="view-heading">
+        <div>
+          <h1 data-copy="entryCommunity">探访 SPU 社区</h1>
+          <p>数命科技在江岸智民里和光谷创新天地建设社区，两个园区合计近 8000 平方米。社区围绕真实订单，组织 AI 实践、交付和创业孵化。</p>
+        </div>
+        <a class="button secondary" href="https://www.dlife.love" target="_blank" rel="noopener noreferrer">社区官网 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="campus-grid">
+        <article class="surface campus-card">
+          <img src="../assets/images/zhiminli_real_opt.jpg" width="560" height="315" alt="江岸智民里红砖建筑实景" loading="lazy">
+          <div class="campus-body">
+            <p class="subtle">汉口 · 江岸</p>
+            <h2>江岸智民里</h2>
+            <p>AI 工坊、社区体验与汉口历史街区相邻。看完社区，可以顺路逛黎黄陂路和巴公房子。</p>
+            <div class="campus-footer"><span>地铁 1 / 6 号线大智路站</span><a class="button secondary" href="#map?place=m-zhiminli">导览与导航</a></div>
+          </div>
+        </article>
+        <article class="surface campus-card">
+          <div class="campus-mood"><span data-icon="community" aria-hidden="true"></span></div>
+          <div class="campus-body">
+            <p class="subtle">光谷 · 创新天地</p>
+            <h2>光谷创新天地</h2>
+            <p>社区的光谷园区。可将参访和湖北省科技馆、光谷空轨体验安排在同一天。</p>
+            <div class="campus-footer"><span>地铁 11 号线光谷六路站</span><a class="button secondary" href="#map?place=m-guanggu-spu">导览与导航</a></div>
+          </div>
+        </article>
+      </div>
+      <article class="surface content-card">
+        <h2>社区里能做什么</h2>
+        <dl class="program-list">
+          <div><dt>AI 工坊</dt><dd>围绕真实需求组织协作、实施和验收。</dd></div>
+          <div><dt>智能体体验</dt><dd>了解 AI 在业务场景中的用法，梳理适合解决的问题。</dd></div>
+          <div><dt>项目实战带教</dt><dd>以真实订单培养能理解客户需求的 FDE 交付人才。</dd></div>
+          <div><dt>供需对接</dt><dd>通过需求展示和项目路演对接人才、工具和服务。</dd></div>
+          <div><dt>一人公司孵化</dt><dd>面向 OPC 提供资源对接和项目协作支持。</dd></div>
+        </dl>
+        <p class="muted-note">参访时间、开放空间和接待方式请向社区确认。</p>
+      </article>
+    </section>
+
+    <section class="view narrow-view" id="view-travel" hidden>
+      <div class="view-heading">
+        <div><h1 data-copy="entryTravel">规划武汉行程</h1><p>选停留时间和首日主题。填上出发日期，可查看常规休馆提醒。</p></div>
+      </div>
+      <form id="trip-form" class="surface trip-form">
+        <div class="trip-fields">
+          <label for="plan-duration">停留时长
+            <select id="plan-duration" name="duration">
+              <option value="half">半日</option><option value="1d" selected>一日</option><option value="2d">两日</option><option value="3d">三日</option>
+            </select>
+          </label>
+          <label for="plan-companion">同行人
+            <select id="plan-companion" name="companion">
+              <option value="solo">独自漫游</option><option value="photo">好友同行</option><option value="family">亲子研学</option><option value="elder">携长辈慢游</option>
+            </select>
+          </label>
+          <label for="plan-route-id">首日主题 <select id="plan-route-id" name="routeId"></select></label>
+          <label for="plan-date">出发日期 <span>选填</span><input id="plan-date" name="startDate" type="date" max="9999-12-28"></label>
+        </div>
+      </form>
+      <div class="trip-layout">
+        <div class="trip-main">
+          <div class="section-top trip-toolbar">
+            <h2 id="plan-title">武汉一日路书</h2>
+            <div class="actions">
+              <button class="button secondary" id="btn-copy-itinerary" type="button">复制</button>
+              <button class="button primary" id="btn-download-itinerary" type="button">下载路书</button>
+            </div>
+          </div>
+          <div id="plan-output-card"></div>
+          <p class="muted-note">路线参考《2026 武汉旅游产品手册》。票价、演出和开放安排以场馆公告为准。</p>
+        </div>
+        <details class="surface saved-panel" id="saved-panel">
+          <summary>已收藏的地点 <span id="saved-count">0</span></summary>
+          <div id="saved-list"></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="view scenic-view" id="view-map" hidden>
+      <header class="scenic-heading">
+        <h1 data-copy="mapTitle">武汉手绘游览图</h1>
+        <p id="scenic-instructions" data-copy="mapDesc">点片区看景点，拖动或双指缩放探索。</p>
+      </header>
+      <div class="scenic-chat-bar" id="scenic-chat-bar" hidden>
+        <button class="button secondary scenic-return-chat" id="scenic-return-chat" type="button">
+          <span data-icon="back" aria-hidden="true"></span><span data-copy="backToChat">回到对话</span>
+        </button>
+        <button class="scenic-chat-destination" id="scenic-chat-destination" type="button" aria-controls="scenic-place">
+          <span data-icon="pin" aria-hidden="true"></span><strong id="scenic-chat-destination-name"></strong>
+          <span data-icon="forward" aria-hidden="true"></span><span class="sr-only" data-copy="mapDetails">查看详情</span>
+        </button>
+      </div>
+      <div class="scenic-layout" id="scenic-layout">
+        <figure class="scenic-board" aria-labelledby="scenic-legend">
+          <div class="scenic-scopes" id="scenic-scopes" role="group" aria-label="导览范围">
+            <button type="button" data-scenic-scope="wide" data-copy="mapWide" title="全市总览" aria-controls="scenic-viewport" aria-pressed="true">全市</button>
+            <button type="button" data-scenic-scope="urban" data-copy="mapUrban" title="城区细图" aria-controls="scenic-viewport" aria-pressed="false">城区</button>
+            <button type="button" id="scenic-list-toggle" data-copy="mapList" aria-controls="scenic-catalogue" aria-pressed="false">清单</button>
+            <label class="scenic-filter">
+              <span class="sr-only" data-copy="mapFilter">地点类型</span>
+              <select id="scenic-filter" aria-controls="scenic-viewport scenic-catalogue">
+                <option value="all" data-copy="mapAll">全部类型</option>
+                <option value="landmark" data-copy="mapLandmark">人文地标</option>
+                <option value="nature" data-copy="mapNature">山水自然</option>
+                <option value="food" data-copy="mapFood">街巷美食</option>
+                <option value="campus" data-copy="mapCampus">SPU 社区</option>
+              </select>
+            </label>
+          </div>
+          <div class="scenic-art" id="scenic-viewport" tabindex="0" role="group" aria-label="武汉手绘游览图" aria-describedby="scenic-instructions">
+            <div class="scenic-map-scene" id="scenic-scene">
+              <div class="scenic-artwork" id="scenic-wide">
+                <img src="../assets/images/wuhan-wide-atlas.webp" width="1080" height="1080" loading="lazy" decoding="async" draggable="false" alt="">
+                <span class="scenic-water scenic-wide-yangtze" aria-hidden="true">长江</span>
+                <span class="scenic-water scenic-wide-han" aria-hidden="true">汉江</span>
+              </div>
+              <div class="scenic-artwork" id="scenic-urban" hidden>
+                <img src="../assets/images/wuhan-scenic-guide.webp" width="1080" height="1080" loading="lazy" decoding="async" draggable="false" alt="">
+                <span class="scenic-water scenic-yangtze" aria-hidden="true">长江</span>
+                <span class="scenic-water scenic-han" aria-hidden="true">汉江</span>
+                <span class="scenic-district scenic-hankou-name" aria-hidden="true">汉口</span>
+                <span class="scenic-district scenic-hanyang-name" aria-hidden="true">汉阳</span>
+                <span class="scenic-district scenic-wuchang-name" aria-hidden="true">武昌</span>
+              </div>
+            </div>
+            <div class="scenic-areas" id="scenic-areas" role="group" aria-label="游览片区"></div>
+            <div class="scenic-areas" id="scenic-landmarks" role="group" aria-label="图中地标"></div>
+          </div>
+          <section id="scenic-catalogue" class="scenic-catalogue" aria-labelledby="scenic-catalogue-title" hidden>
+            <h2 id="scenic-catalogue-title"><span data-copy="mapPlaces">武汉地点</span> <span id="scenic-result-count" aria-live="polite"></span></h2>
+            <label class="scenic-search">
+              <span class="sr-only" data-copy="mapSearch">搜景点、地铁站或片区</span>
+              <span data-icon="search" aria-hidden="true"></span>
+              <input type="search" id="scenic-search" placeholder="搜景点、地铁站或片区" autocomplete="off" aria-controls="scenic-results">
+            </label>
+            <p class="muted-note scenic-list-empty" id="scenic-list-empty" data-copy="mapEmpty" hidden>没有匹配的地点。试试其他关键词或地点类型。</p>
+            <ul id="scenic-results" class="scenic-results" role="list"></ul>
+          </section>
+          <figcaption id="scenic-caption">
+            <span id="scenic-legend"><span data-icon="pin"></span><span data-copy="mapLegend">手绘游览示意</span></span>
+            <div class="scenic-tools" role="group" aria-label="导览图缩放">
+              <button class="scenic-tool" id="scenic-zoom-out" type="button" aria-label="缩小导览图" title="缩小" aria-controls="scenic-viewport"><span data-icon="minus"></span></button>
+              <button class="scenic-tool" id="scenic-zoom-in" type="button" aria-label="放大导览图" title="放大" aria-controls="scenic-viewport"><span data-icon="plus"></span></button>
+              <button class="scenic-tool scenic-reset" id="scenic-reset" type="button" title="回到全图" aria-controls="scenic-viewport" data-copy="mapReset">全览</button>
+            </div>
+          </figcaption>
+        </figure>
+        <div class="scenic-sidebar">
+          <section class="surface scenic-itinerary" id="scenic-itinerary" aria-labelledby="scenic-route-name">
+            <div class="scenic-route-heading">
+              <h2 id="scenic-route-name" tabindex="-1"></h2>
+              <span id="scenic-stop-count"></span>
+            </div>
+            <p class="scenic-route-summary" id="scenic-route-summary"></p>
+            <ol class="scenic-stops" id="scenic-stops" role="list" aria-label="游览顺序"></ol>
+          </section>
+          <div id="scenic-place-slot">
+            <article class="surface scenic-place" id="scenic-place" aria-labelledby="scenic-place-name">
+              <figure class="scenic-photo" id="scenic-photo" hidden>
+                <div class="scenic-photo-frame">
+                  <img id="scenic-photo-image" decoding="async" alt="">
+                  <div id="scenic-photo-controls" class="scenic-photo-controls" hidden>
+                    <span id="scenic-photo-count" aria-live="polite"></span>
+                    <button class="scenic-tool" id="scenic-photo-prev" type="button" aria-label="上一张照片">
+                      <span data-icon="back" aria-hidden="true"></span>
+                    </button>
+                    <button class="scenic-tool" id="scenic-photo-next" type="button" aria-label="下一张照片">
+                      <span data-icon="forward" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+                <figcaption>
+                  <span id="scenic-photo-caption"></span>
+                  <span class="scenic-photo-credit">
+                    <span id="scenic-photo-credit-note" hidden></span>
+                    <a id="scenic-photo-source" target="_blank" rel="noopener noreferrer"></a>
+                    <a id="scenic-photo-license" target="_blank" rel="noopener noreferrer"></a>
+                  </span>
+                </figcaption>
+              </figure>
+              <div class="scenic-place-heading">
+                <span class="scenic-place-illustration" id="scenic-place-icon" aria-hidden="true"></span>
+                <div>
+                  <p class="scenic-place-kicker" id="scenic-place-label"></p>
+                  <h2 id="scenic-place-name" tabindex="-1"></h2>
+                </div>
+              </div>
+              <p class="scenic-place-description" id="scenic-place-description"></p>
+              <dl class="scenic-visit-facts">
+                <div id="scenic-place-tickets" hidden>
+                  <dt><span data-icon="ticket" aria-hidden="true"></span><span data-copy="visitTickets">门票</span></dt>
+                  <dd id="scenic-place-ticket-value"></dd>
+                </div>
+                <div id="scenic-place-hours" hidden>
+                  <dt><span data-icon="clock" aria-hidden="true"></span><span data-copy="visitHours">开放时间</span></dt>
+                  <dd id="scenic-place-hours-value"></dd>
+                </div>
+                <div>
+                  <dt><span data-icon="direction" aria-hidden="true"></span><span id="scenic-place-transit-label">怎么到</span></dt>
+                  <dd id="scenic-place-metro"></dd>
+                </div>
+              </dl>
+              <p class="scenic-place-address" id="scenic-place-address" hidden></p>
+              <p class="scenic-place-note" id="scenic-place-note" hidden>常规周一闭馆，节假日请查场馆公告。</p>
+              <p class="scenic-place-source" id="scenic-place-source" hidden></p>
+              <div class="actions scenic-actions">
+                <button class="button primary" id="scenic-place-on-map" type="button" data-copy="mapLocate" hidden>在导览图定位</button>
+                <a class="button secondary" id="scenic-navigation" target="_blank" rel="noopener noreferrer">
+                  <span id="scenic-amap-place" data-copy="amapPlace" hidden>高德地点详情</span>
+                  <span id="scenic-amap-search" data-copy="amapSearch">在高德搜索</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <button class="button secondary" id="scenic-save" type="button" aria-pressed="false">收藏地点</button>
+              </div>
+              <div class="actions scenic-visit-actions">
+                <button class="button primary" id="scenic-place-ask" type="button" aria-controls="reception-chat">
+                  <span data-icon="chat" aria-hidden="true"></span><span data-copy="visitAsk">问小武</span>
+                </button>
+                <button class="button secondary" id="scenic-place-transit" type="button" aria-controls="reception-chat">
+                  <span data-icon="direction" aria-hidden="true"></span><span id="scenic-place-transit-action">坐地铁怎么去</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+        <aside id="scenic-conversation" class="scenic-conversation surface" aria-labelledby="scenic-conversation-title" hidden>
+          <header class="scenic-conversation-heading">
+            <div>
+              <p data-copy="visitAsk">问小武</p>
+              <h2 id="scenic-conversation-title" tabindex="-1"></h2>
+            </div>
+            <button type="button" class="scenic-tool" id="scenic-conversation-close" aria-label="关闭景点对话" autofocus>
+              <span data-icon="close" aria-hidden="true"></span>
+            </button>
+          </header>
+        </aside>
+      </div>
+      <dialog class="scenic-sheet" id="scenic-sheet" aria-labelledby="scenic-place-name">
+        <button id="scenic-close" class="scenic-tool scenic-sheet-close" type="button" aria-label="关闭景点详情" autofocus><span data-icon="close"></span></button>
+        <div id="scenic-sheet-body"></div>
+      </dialog>
+      <dialog class="scenic-conversation-sheet" id="scenic-conversation-sheet" aria-labelledby="scenic-conversation-title"></dialog>
+    </section>
+
+    <section class="view narrow-view" id="view-saig" hidden>
+      <div class="view-heading">
+        <div><h1 data-copy="entrySaig">了解 SPU 与 SAIG</h1><p>数命 SPU 江岸社区发起的国际 AI 大赛，以真实场景和订单检验作品。</p></div>
+        <a class="button secondary" href="https://www.dlife.love" target="_blank" rel="noopener noreferrer">赛事官网 <span aria-hidden="true">↗</span></a>
+      </div>
+      <article class="surface content-card event-card" id="saig-schedule">
+        <div class="section-top"><h2>2026 赛事日程</h2><span id="saig-phase" class="phase">北京时间</span></div>
+        <ol class="event-list">
+          <li><span class="event-date">10 月 24 日—11 月 23 日</span><strong>线上选拔</strong><p>10 月 24 日启动，11 月 20 日截止报名，11 月 23 日按赛程公布入围名单。</p></li>
+          <li><span class="event-date">12 月 17 日 09:00—18 日 08:00</span><strong>签到与设备检查</strong><p>入围选手按组委会通知到武汉数命 SPU 社区签到。</p></li>
+          <li><span class="event-date">12 月 18 日 12:00—20 日 12:00</span><strong>48 小时线下赛</strong><p>围绕真实需求完成交付，结束后进行项目路演。</p></li>
+          <li><span class="event-date">线下赛后</span><strong>三个月市场验证</strong><p>后续项目接受实际使用检验，市场验证后公布最终成绩。</p></li>
+        </ol>
+        <p class="muted-note">以上时间为北京时间，最新安排以组委会通知为准。</p>
+      </article>
+      <div class="saig-grid">
+        <article class="surface content-card">
+          <h2>线上赛题</h2>
+          <p>作品是一位武汉数命 SPU 城市 AI 接待员，形式不限。提交项目介绍和演示视频链接，产品体验链接可选。</p>
+          <ul class="score-list">
+            <li><span>介绍武汉</span><strong>25 分</strong></li>
+            <li><span>介绍数命 SPU 社区</span><strong>25 分</strong></li>
+            <li><span>提供武汉旅游规划</span><strong>25 分</strong></li>
+            <li><span>介绍数命 SPU 和 SAIG</span><strong>25 分</strong></li>
+          </ul>
+        </article>
+        <article class="surface content-card">
+          <h2>什么是数命 SPU</h2>
+          <p>SPU 是 Super Person Unit（超级个体单元）。数命科技用它描述一个人借助 AI，自主判断并完成交付的能力。</p>
+          <p class="spu-abilities">独立判断 → 调用 AI → 组织任务 → 完成交付 → 承担责任</p>
+          <p>在数命科技的理念表达 <strong>U = P<sup>S</sup></strong> 中，人的决断力是基础，AI 放大人的能力。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="atlas-regions.js"></script>
+  <script src="guide-data.js"></script>
+  <script src="landmark-icons.js"></script>
+  <script src="map-viewport.js"></script>
+  <script type="application/json" id="scenic-visit-data">{}</script>
+  <script src="map.js"></script>
+  <script src="voice-input.js"></script>
+  <script src="voice-playback.js"></script>
+  <script src="chat-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
