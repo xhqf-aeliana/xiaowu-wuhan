@@ -167,6 +167,7 @@
   let chatMode;
   let activeChat;
   let history = [];
+  let latestChatTrip = null;
   let recentMap = { places: [] };
   let chatReturn;
   let mapConversation;
@@ -564,28 +565,55 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function parseTrip(query) {
+  function parseTrip(query, previous) {
     const trip = /行程|路[线線书書]|半[日天]|[一二两兩三123][日天]|親子|亲子|itinerary|(?:plan|day).{0,12}trip|旅程|観光.{0,8}計画|여행.{0,4}계획|일 여행/;
-    if (!trip.test(query) || /saig|[赛賽]程|比赛|대회|大会/.test(query)) return null;
-    const duration = /半[日天]|half[\s-]*day|半日|반나절/.test(query) ? 'half'
+    if (/saig|[赛賽]程|比赛|대회|大会/.test(query)) return null;
+    const duration = /半[日天]|half[\s-]*day|반나절/.test(query) ? 'half'
       : /[三3][日天일]|(?:3|three)[\s-]*days?/.test(query) ? '3d'
-      : /[二两兩2][日天일]|(?:2|two)[\s-]*days?/.test(query) ? '2d' : '1d';
-    const companion = /父母|[长長][辈輩]|老人|elder|senior|parents/.test(query) ? 'elder'
+      : /[二两兩2][日天일]|(?:2|two)[\s-]*days?/.test(query) ? '2d'
+      : /[一1][日天일]|(?:1|one)[\s-]*day\b/.test(query) ? '1d' : '';
+    const companion = /(?:不[带帶])(?:孩子|小朋友|父母|[长長][辈輩]|老人)|一[个個]人|独自|獨自|solo/.test(query) ? 'solo'
+      : /父母|[长長][辈輩]|老人|elder|senior|parents/.test(query) ? 'elder'
       : /[亲親]子|孩子|小朋友|kids|family/.test(query) ? 'family'
-      : /拍照|photo/.test(query) ? 'photo' : 'solo';
+      : /拍照|photo/.test(query) ? 'photo' : '';
     const patterns = [
-      [/黄[鹤鶴][楼樓]|晴川阁|长江大桥|yellow crane/, 'r01'],
-      [/赏花|梅园|樱花/, 'r02'], [/省博|[东東]湖|east lake|hubei museum/, 'r03'],
-      [/光谷|空[轨軌]|科技馆|optics valley/, 'r08'], [/地[铁鐵]|metro/, 'r10']
+      [/黄[鹤鶴][楼樓]|晴川[阁閣]|[长長]江大[桥橋]|yellow crane/, 'r01'],
+      [/赏花|梅园|樱花/, 'r02'],
+      [/省博|[东東]湖|east lake|hubei museum/, 'r03'],
+      [/光谷|空[轨軌]|科技[馆館]|optics valley/, 'r08'],
+      [/黎黄陂路|老[街城]|[汉漢]口|巴公房子/, 'r04'],
+      [/地[铁鐵]|metro/, 'r10']
     ];
-    let startDate = query.match(/\d{4}-\d{2}-\d{2}/)?.[0] || '';
-    if (!startDate && /[周週]一|星期一|\bmonday\b/.test(query)) {
+    const theme = patterns.find(([pattern]) => pattern.test(query))?.[1];
+    const exactDate = query.match(/\d{4}-\d{1,2}-\d{1,2}/)?.[0];
+    const noDate = /[先暂暫]不[定填]日期|取消日期|不[设設]日期/.test(query);
+    const relativeDay = query.match(/今天|明天|后天|後天|[周週][一二三四五六日天]|星期[一二三四五六日天]|\bmonday\b/)?.[0];
+    const revising = previous && /^(?:那(?:就)?[，, ]*|如果[，, ]*|把|想|能不能|可以|[请請]|麻[烦煩]|[帮幫]我|刚才的|剛才的|上个|上個|这个|這個|[别別]的)*\s*(?:(?:[这這]个|[这這]趟|上次的)?(?:行程|路[书書])[，, ]*)?(?:改|换|換|调|調|只剩|不带|不帶|加一天|多一天|少一天|[先暂暫]不[定填]日期|取消日期|不[设設]日期)/u.test(query)
+      && (duration || companion || theme || exactDate || relativeDay || noDate || /(?:加|多|少)一天/.test(query));
+    if (!revising && !trip.test(query)) return null;
+    const base = revising ? previous : null;
+    let startDate = base?.startDate || '';
+    if (noDate) startDate = '';
+    else if (exactDate) {
+      const parts = exactDate.split('-');
+      startDate = [parts[0], ...parts.slice(1).map(part => part.padStart(2, '0'))].join('-');
+      if (!dateFrom(startDate)) return { invalidDate: true };
+    } else if (relativeDay) {
       const now = new Date(Date.now() + 8 * 3600000);
-      now.setUTCDate(now.getUTCDate() + (8 - now.getUTCDay()) % 7);
+      const weekday = relativeDay === 'monday' ? 1 : '日一二三四五六'.indexOf(relativeDay.slice(-1).replace('天', '日'));
+      const daysAhead = relativeDay === '今天' ? 0 : relativeDay === '明天' ? 1 : /[后後]天/.test(relativeDay) ? 2
+        : (7 + weekday - now.getUTCDay()) % 7;
+      now.setUTCDate(now.getUTCDate() + daysAhead);
       startDate = now.toISOString().slice(0, 10);
     }
-    const routeId = patterns.find(([pattern]) => pattern.test(query))?.[1] || (companion === 'family' ? 'r08' : 'r04');
-    return { duration, companion, routeId, startDate };
+    const tripCompanion = companion || base?.companion || 'solo';
+    let length = duration || base?.duration || '1d';
+    if (base && /(?:加|多|少)一天/.test(query)) {
+      const days = { half: 1, '1d': 1, '2d': 2, '3d': 3 }[base.duration] || 1;
+      length = Math.max(1, Math.min(3, days + (query.includes('少一天') ? -1 : 1))) + 'd';
+    }
+    return { duration: length, companion: tripCompanion, routeId: theme || base?.routeId || (tripCompanion === 'family' ? 'r08' : 'r04'),
+      startDate, revised: Boolean(base) };
   }
 
   function correctSpeech(question) {
@@ -598,14 +626,16 @@
   function replyFor(question) {
     const query = normalize(question);
     const pack = langs[lang];
-    const trip = parseTrip(query);
-    if (trip) {
+    const match = parseTrip(query, latestChatTrip);
+    if (match?.invalidDate) return { message: lang === 'zh-CN' ? '这个日期不存在。请用有效日期重试，例如 2027-01-04。原来的行程没有改动。' : receptionSmallTalk[lang][3] };
+    if (match) {
+      const { revised, ...trip } = match;
       const plan = tripPlan(trip);
       const hasElderTripClip = trip.duration === '2d' && trip.companion === 'elder' && trip.routeId === 'r04' && !trip.startDate;
       const places = [...new Set(plan.days[0].steps.flatMap(step => referencedPlaces(step.spot)))].slice(0, 4);
-      return { title: plan.title, trip, places, clip: hasElderTripClip ? 'elder-trip' : '', paragraphs: plan.days.map(day =>
+      return { title: revised ? '已调整：' + plan.title : plan.title, trip, places, clip: hasElderTripClip ? 'elder-trip' : '', paragraphs: [plan.note, ...plan.days.map(day =>
         day.label + '　' + day.name + '。' + day.steps.map(step => step.spot).join('；') +
-        (day.closure ? '。已考虑常规周一休馆。' : '。'))
+        (day.closure ? '。已考虑常规周一休馆。' : '。'))]
       };
     }
     const zhiminli = /智民里|江岸[社园園]|zhiminli|즈민리/.test(query);
@@ -764,6 +794,10 @@
       showLocalMessage(job, receptionSmallTalk[job.locale][3], false);
       return;
     }
+    if (response.message) {
+      showLocalMessage(job, response.message, false);
+      return;
+    }
     recentMap = { places: response.places || [], itinerary: Boolean(response.trip) };
     job.text = response.paragraphs.join('\n');
     rememberChat(job, job.question);
@@ -772,7 +806,10 @@
       ? '<button class="button primary" type="button" data-edit-trip="' + job.index + '">' + escapeHtml(pack[8]) + '</button>'
       : '<a class="button secondary"' + (response.href.startsWith('#map') ? ' data-chat-map' : '') +
         ' href="' + response.href + '">' + escapeHtml(response.action) + ' ↗</a>';
-    if (response.trip) chatPlans.set(job.index, response.trip);
+    if (response.trip) {
+      latestChatTrip = response.trip;
+      chatPlans.set(job.index, response.trip);
+    }
     job.answer.dataset.voiceClip = response.clip || '';
     job.answer.innerHTML = '<h3>' + escapeHtml(response.title) + '</h3>' +
       response.paragraphs.map(text => '<p>' + escapeHtml(text) + '</p>').join('') +
@@ -1020,6 +1057,7 @@
     stopReading();
     voiceInput.cancel();
     chatPlans.clear();
+    latestChatTrip = null;
     history = [];
     recentMap = { places: [] };
     chatLog.replaceChildren();
