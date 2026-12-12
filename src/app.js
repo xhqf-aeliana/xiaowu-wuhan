@@ -521,13 +521,20 @@
     $('plan-output-card').innerHTML = cards + '<p class="muted-note">' + escapeHtml(visibleTrip.note) + '</p>';
   }
 
-  function itineraryText() {
-    const body = visibleTrip.days.map(day =>
-      '## ' + day.label + ' · ' + day.name + '\n\n' +
-      day.steps.map(step => '- ' + step.time + '　' + step.spot + '\n  ' + step.detail).join('\n')
-    ).join('\n\n');
-    const saved = savedItems.length ? '\n\n## 收藏地点\n\n' + savedItems.map(item => '- ' + item.name + '　' + (item.note || '')).join('\n') : '';
-    return '# ' + visibleTrip.title + '\n\n' + body + '\n\n' + visibleTrip.note +
+  function dayMapHref(day) {
+    return day.pins.length > 1 ? '#map?stops=' + day.pins.join(',')
+      : day.pins.length === 1 ? '#map?place=' + day.pins[0] : '';
+  }
+
+  function itineraryText(plan = visibleTrip, includeSaved = true) {
+    const body = plan.days.map(day => {
+      const map = !includeSaved && /^https?:$/.test(location.protocol) && dayMapHref(day);
+      return '## ' + day.label + ' · ' + day.name + '\n\n' +
+        day.steps.map(step => '- ' + step.time + '　' + step.spot + '\n  ' + step.detail).join('\n') +
+        (map ? '\n\n导览图：' + new URL(map, location.href).href : '');
+    }).join('\n\n');
+    const saved = includeSaved && savedItems.length ? '\n\n## 收藏地点\n\n' + savedItems.map(item => '- ' + item.name + '　' + (item.note || '')).join('\n') : '';
+    return '# ' + plan.title + '\n\n' + body + '\n\n' + plan.note +
       '\n\n票价、演出和开放安排以场馆公告为准。' + saved + '\n';
   }
 
@@ -633,7 +640,7 @@
       const plan = tripPlan(trip);
       const hasElderTripClip = trip.duration === '2d' && trip.companion === 'elder' && trip.routeId === 'r04' && !trip.startDate;
       const places = [...new Set(plan.days[0].steps.flatMap(step => referencedPlaces(step.spot)))].slice(0, 4);
-      return { title: revised ? '已调整：' + plan.title : plan.title, trip, places, clip: hasElderTripClip ? 'elder-trip' : '', paragraphs: [plan.note, ...plan.days.map(day =>
+      return { title: revised ? '已调整：' + plan.title : plan.title, trip, plan, places, clip: hasElderTripClip ? 'elder-trip' : '', paragraphs: [plan.note, ...plan.days.map(day =>
         day.label + '　' + day.name + '。' + day.steps.map(step => step.spot).join('；') +
         (day.closure ? '。已考虑常规周一休馆。' : '。'))]
       };
@@ -836,6 +843,23 @@
     ].filter(Boolean);
   }
 
+  function savedTripActions(job, plan) {
+    const [copy, stations] = ({
+      'zh-CN': ['复制这份路书', day => '第 ' + day + ' 天站点'],
+      'zh-TW': ['複製這份路書', day => '第 ' + day + ' 天站點'],
+      'en-US': ['Copy itinerary', day => 'Day ' + day + ' stops'],
+      'ja-JP': ['旅程をコピー', day => day + '日目の立ち寄り先'],
+      'ko-KR': ['일정 복사', day => day + '일 차 방문지']
+    })[job.locale];
+    const maps = plan.days.map((day, index) => {
+      const href = dayMapHref(day);
+      return href ? '<a class="button secondary" data-chat-map href="' + escapeHtml(href) + '">' +
+        escapeHtml(stations(index + 1)) + ' ↗</a>' : '';
+    }).join('');
+    return maps + '<button class="button secondary" type="button" data-copy-chat-trip="' + job.index + '">' +
+      escapeHtml(copy) + '</button>';
+  }
+
   function showSavedAnswer(job, response) {
     if (!response) {
       showLocalMessage(job, receptionSmallTalk[job.locale][3], false, starterQuestions(job.locale));
@@ -858,9 +882,10 @@
       chatPlans.set(job.index, response.trip);
     }
     job.answer.dataset.voiceClip = response.clip || '';
+    const tripActions = response.plan ? savedTripActions(job, response.plan) : '';
     job.answer.innerHTML = '<h3>' + escapeHtml(response.title) + '</h3>' +
       response.paragraphs.map(text => '<p>' + escapeHtml(text) + '</p>').join('') +
-      '<div class="actions">' + next + (playback.canRead(response.clip, job.locale) ? audioButton(job.locale) : '') + '</div>';
+      '<div class="actions">' + next + tripActions + (playback.canRead(response.clip, job.locale) ? audioButton(job.locale) : '') + '</div>';
     if (response.placeCards || response.sources?.length) {
       showLiveActions(job, { places: response.placeCards ? response.places.map(place => place.id) : [],
         sources: response.sources, saved: true });
@@ -1115,6 +1140,14 @@
     $('chat-prompts').hidden = false;
     $('chat-input').focus({ preventScroll: true });
   });
+  async function copyChatTrip(button) {
+    const config = chatPlans.get(Number(button.dataset.copyChatTrip));
+    if (!config) return;
+    const locale = button.closest('.chat-answer').lang;
+    const copy = xiaowuChatText[locale];
+    announce(await copyText(itineraryText(tripPlan(config), false), button) ? copy.copied : copy.copyFailed);
+  }
+
   async function shareReply(button) {
     const answer = button.closest('.chat-answer');
     const content = answer.querySelector('.chat-reply-text')?.textContent.trim();
@@ -1147,6 +1180,11 @@
       return;
     }
     const trip = event.target.closest('[data-edit-trip]');
+    const copy = event.target.closest('[data-copy-chat-trip]');
+    if (copy) {
+      copyChatTrip(copy);
+      return;
+    }
     const read = event.target.closest('[data-read-reply]');
     const share = event.target.closest('[data-share-reply]');
     if (trip) applyChatTrip(chatPlans.get(Number(trip.dataset.editTrip)));
