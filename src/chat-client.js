@@ -3,7 +3,7 @@
 const xiaowuChatText = {
   'zh-CN': { waiting: '小武正在想怎么回答…', stop: '停止', stopped: '已停止生成。',
     unavailable: '问答服务暂时连不上，这条问题可以再发一次。', interrupted: '这条回复中断了。',
-    offline: '单文件可查看已收录的导览问答。打开接待网页版可以自由提问和追问。',
+    offline: '自由问答未连接，仍可查景点、交通和行程。',
     reconnecting: '问答服务暂时连不上。发送下一条消息时会重新连接。',
     sources: '参考资料', stops: '在导览图看路线', share: '分享路线', copied: '已复制这条路线',
     copyFailed: '可以选中回复文字复制。', speech: '正在生成语音…',
@@ -13,7 +13,7 @@ const xiaowuChatText = {
     mapAsk: '想去哪里？告诉我景点名，我帮你在导览里找。' },
   'zh-TW': { waiting: '小武正在想怎麼回答…', stop: '停止', stopped: '已停止產生。',
     unavailable: '問答服務暫時連不上，可以再送出一次。', interrupted: '這則回覆中斷了。',
-    offline: '單一檔案可查看已收錄的導覽問答。開啟接待網頁版可以自由提問和追問。',
+    offline: '自由問答未連線，仍可查景點、交通和行程。',
     reconnecting: '問答服務暫時連不上。送出下一則訊息時會重新連線。',
     sources: '參考資料', stops: '在導覽圖看路線', share: '分享路線', copied: '已複製這條路線',
     copyFailed: '可以選取回覆文字複製。', speech: '正在產生語音…',
@@ -23,7 +23,7 @@ const xiaowuChatText = {
     mapAsk: '想去哪裡？告訴我景點名，我幫你在導覽裡找。' },
   'en-US': { waiting: 'Xiao Wu is thinking…', stop: 'Stop', stopped: 'Answer stopped.',
     unavailable: 'The chat service is unavailable. Try sending your question again.', interrupted: 'This answer was interrupted.',
-    offline: 'This file contains the guide’s saved answers. Open the hosted guide for free-form chat and follow-ups.',
+    offline: 'Live chat is not connected. You can still ask about places, transport and itineraries.',
     reconnecting: 'The chat service is unavailable. Sending a question will reconnect.',
     sources: 'Sources', stops: 'Show stops on the map', share: 'Share route', copied: 'Route copied',
     copyFailed: 'Select the answer text to copy it.', speech: 'Preparing audio…',
@@ -33,7 +33,7 @@ const xiaowuChatText = {
     mapAsk: 'Where would you like to go? Tell me the name of the place.' },
   'ja-JP': { waiting: '小武が考えています…', stop: '停止', stopped: '回答を停止しました。',
     unavailable: '接続できません。もう一度質問を送ってください。', interrupted: '回答が途切れました。',
-    offline: 'このファイルでは収録済みの案内を表示できます。ウェブ版では自由に質問できます。',
+    offline: '自由質問には接続していませんが、観光地・交通・旅程は案内できます。',
     reconnecting: '接続できません。次の質問を送ると再接続します。',
     sources: '参考資料', stops: '案内図で経路を見る', share: '経路を共有', copied: '経路をコピーしました',
     copyFailed: '回答の文字を選んでコピーできます。', speech: '音声を準備しています…',
@@ -43,7 +43,7 @@ const xiaowuChatText = {
     mapAsk: 'どこへ行きたいですか？場所を教えてください。' },
   'ko-KR': { waiting: '샤오우가 답변을 생각하고 있어요…', stop: '중지', stopped: '답변을 중지했어요.',
     unavailable: '연결이 끊겼어요. 질문을 다시 보내 주세요.', interrupted: '답변이 중단됐어요.',
-    offline: '이 파일에서는 저장된 안내를 볼 수 있어요. 웹 버전에서 자유롭게 질문하고 이어서 대화할 수 있어요.',
+    offline: '실시간 채팅에 연결되지 않았지만 관광지, 교통, 일정은 안내할 수 있어요.',
     reconnecting: '연결할 수 없어요. 다음 질문을 보내면 다시 연결해요.',
     sources: '참고 자료', stops: '지도에서 경로 보기', share: '경로 공유', copied: '경로를 복사했어요',
     copyFailed: '답변의 글을 선택해 복사할 수 있어요.', speech: '음성을 준비하고 있어요…',
@@ -52,6 +52,24 @@ const xiaowuChatText = {
     mapMissing: '안내 지도에서 찾기 어려워요. 장소의 전체 이름으로 입력해 주세요.',
     mapAsk: '어디로 갈까요? 장소 이름을 알려 주세요.' }
 };
+
+const receptionSmallTalk = {
+  'zh-CN': ['你好！我是小武，武汉城市接待员。你想找地方逛逛，还是让我帮你排个行程？', '我是小武，武汉城市接待员。我能推荐景点、查导览里的交通和开放时间，也能帮你排半天到三天的行程。你想先去哪？', '不客气！想换个地方逛，或者接着问路线，都可以找我。', '这个我暂时没有可靠的资料。你可以告诉我想去的景点、同行的人，或者有多少时间，我帮你接着找。'],
+  'zh-TW': ['你好！我是小武，武漢城市接待員。想找地方逛逛，還是讓我幫你安排行程？', '我是小武，武漢城市接待員。我可以推薦景點、查導覽中的交通和開放時間，也可以規劃行程。你想先去哪裡？', '不客氣！想換個地方逛，或接著問路線，都可以找我。', '這個我暫時沒有可靠的資料。可以告訴我景點、同行的人或有多少時間，我幫你接著找。'],
+  'en-US': ['Hi! I’m Xiao Wu, your Wuhan city guide. Would you like ideas for places to visit or help planning a trip?', 'I’m Xiao Wu, your Wuhan city guide. I can suggest places, look up transport and opening hours in the guide, and plan an itinerary. Where would you like to start?', 'You’re welcome! Ask me anytime about another place or how to get there.', 'I don’t have reliable information on that yet. Tell me a Wuhan landmark, who’s traveling with you, or how much time you have, and I’ll help you find a plan.'],
+  'ja-JP': ['こんにちは！武漢の案内役、小武です。観光地を探しますか？それとも旅程を組みましょうか？', '武漢の案内役、小武です。観光地の紹介、案内に掲載されている交通や開館時間の確認、旅程づくりをお手伝いします。', 'どういたしまして！ほかの行き先や行き方も聞いてください。', 'その情報はまだ確認できません。武漢で行きたい場所や使える時間を教えてください。'],
+  'ko-KR': ['안녕하세요! 우한 안내원 샤오우예요. 구경할 곳을 찾아볼까요, 아니면 일정을 짜 볼까요?', '저는 우한 안내원 샤오우예요. 관광지를 추천하고 안내에 실린 교통편과 운영 시간을 알려 드리며, 여행 일정도 짜 드려요.', '천만에요! 다른 장소나 가는 길도 편하게 물어보세요.', '아직 확인된 정보가 없어요. 우한에서 가고 싶은 곳이나 여행할 수 있는 시간을 알려 주세요.']
+};
+
+function localSocialReply(question, locale) {
+  const text = question.normalize('NFKC').toLowerCase().trim().replace(/[，,。！？!?.～~]+$/u, '').trim();
+  const copy = receptionSmallTalk[locale] || receptionSmallTalk['zh-CN'];
+  const subject = text.replace(/^(?:你好[呀啊哇]?|您好|嗨|hi|hello)[，,。！？!?\s]+/u, '');
+  if (/^(?:(?:你|您|小武)(?:是[谁誰]|叫什[么麼](?:名字)?|能做什[么麼]|[会會]做什[么麼]|能[帮幫]我(?:做)?什[么麼])[呀啊呢吗嗎]?|小武是什[么麼]|介[绍紹]一下自己|who are you|what (?:can you do|is your name)|introduce yourself|あなたは誰(?:ですか)?|何ができますか|누구세요|뭘 할 수 있어요)$/u.test(subject)) return copy[1];
+  if (/^(?:(?:小武[，,\s]*)?(?:你好[呀啊哇]?|您好|嗨|哈[喽嘍]|嘿|早上好|下午好|晚上好|你在[吗嗎])|(?:hi|hey|hello)(?:[,]? xiao wu)?|こんにちは|こんばんは|안녕(?:하세요)?)$/u.test(text)) return copy[0];
+  if (/^(?:[谢謝][谢謝](?:你|小武)?[啊呀]?|多[谢謝]|thanks(?: a lot)?|thank you|ありがとう(?:ございます)?|감사합니다|고마워요)$/u.test(text)) return copy[2];
+  return null;
+}
 
 function resolveChatMap(question, recent, findNamedPlaces) {
   const text = question.normalize('NFKC').toLowerCase().trim().replace(/[。！？.!?]+$/g, '');
@@ -89,14 +107,15 @@ function resolveChatMap(question, recent, findNamedPlaces) {
 }
 
 function createReceptionClient() {
-  const endpoint = name => new URL('api/chat' + name, location.href);
+  const endpoint = name => new URL('/api/chat' + name, location.href);
   const hosted = /^https?:$/.test(location.protocol);
   let health = hosted ? null : { chat: false };
   let checking;
+  let checkedAt = 0;
 
   function status() {
     if (checking) return checking;
-    if (health && !health.retry) return Promise.resolve(health);
+    if (health && (!hosted || Date.now() - checkedAt < (health.retry ? 5000 : 30000))) return Promise.resolve(health);
     const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(2000) : undefined;
     checking = fetch(endpoint('/health'), { signal, cache: 'no-store' })
       .then(async response => {
@@ -108,6 +127,7 @@ function createReceptionClient() {
       .catch(() => ({ chat: false, retry: true }))
       .then(result => {
         health = result;
+        checkedAt = Date.now();
         checking = null;
         return health;
       });
@@ -163,5 +183,10 @@ function createReceptionClient() {
     return response.blob();
   }
 
-  return { ready, status, reply, speech };
+  function markUnavailable() {
+    checkedAt = Date.now();
+    return health = { chat: false, retry: true };
+  }
+
+  return { ready, status, reply, speech, markUnavailable };
 }

@@ -636,7 +636,8 @@
       const visit = visits[place.id] || {};
       const relevant = [
         /[门門]票|票[价價]|[预預][约約]|ticket|admission/.test(query) && visit.tickets,
-        /[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|hours|when .*open/.test(query) && visit.hours
+        /[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|hours|when .*open/.test(query) && visit.hours,
+        /怎么[去走到]|怎麼[去走到]|[地轨軌]铁|地鐵|交通|how .*get|metro/.test(query) && (visit.transit || place.metro)
       ].filter(Boolean);
       return { title: place.name, paragraphs: relevant.length ? relevant : [visit.description || place.description, visit.transit || place.metro],
         href: mapLink(place), action: xiaowuChatText[lang].mapLink, clip: relevant.length ? '' : place.id, places: [place] };
@@ -739,13 +740,13 @@
   }
 
   function showSavedAnswer(job, response) {
-    recentMap = { places: response?.places || [], itinerary: Boolean(response?.trip) };
     if (!response) {
-      const copy = xiaowuChatText[job.locale];
-      finishChat(job, chatMode?.retry ? copy.unavailable : copy.offline);
-      if (chatMode?.retry) restoreQuestion(job.question);
+      showLocalMessage(job, receptionSmallTalk[job.locale][3], false);
       return;
     }
+    recentMap = { places: response.places || [], itinerary: Boolean(response.trip) };
+    job.text = response.paragraphs.join('\n');
+    rememberChat(job, job.question);
     const pack = langs[job.locale].chat;
     const next = response.trip
       ? '<button class="button primary" type="button" data-edit-trip="' + job.index + '">' + escapeHtml(pack[8]) + '</button>'
@@ -756,6 +757,18 @@
     job.answer.innerHTML = '<h3>' + escapeHtml(response.title) + '</h3>' +
       response.paragraphs.map(text => '<p>' + escapeHtml(text) + '</p>').join('') +
       '<div class="actions">' + next + (playback.canRead(response.clip, job.locale) ? audioButton(job.locale) : '') + '</div>';
+    finishChat(job);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    showComposer();
+    narrateAutomatically(job.answer);
+  }
+
+  function showLocalMessage(job, text, remember = true) {
+    job.text = text;
+    job.body.classList.remove('chat-pending');
+    job.body.textContent = text;
+    if (remember) rememberChat(job, job.question);
+    showLiveActions(job, {});
     finishChat(job);
     chatLog.scrollTop = chatLog.scrollHeight;
     showComposer();
@@ -807,12 +820,6 @@
     $('chat-offline').hidden = mode.chat;
   }
 
-  function restoreQuestion(question) {
-    if (chatInput.value) return;
-    chatInput.value = question;
-    fitChatInput();
-  }
-
   async function showMapAnswer(job, question, request) {
     const mode = chatMode ?? await reception.status();
     if (activeChat !== job) return;
@@ -845,6 +852,11 @@
     activeChat = job;
     setChatBusy(true);
     const interpreted = spoken ? correctSpeech(clean) : clean;
+    const social = localSocialReply(interpreted, job.locale);
+    if (social) {
+      showLocalMessage(job, social);
+      return;
+    }
     if (transitPlace && lang.startsWith('zh')) {
       const visit = visits[transitPlace.id] || {};
       showMapAnswer(job, interpreted, { mode: 'place', places: [transitPlace], text: visit.transit || transitPlace.metro,
@@ -857,7 +869,7 @@
       showMapAnswer(job, interpreted, mapRequest);
       return;
     }
-    const scope = mapConversation?.place;
+    const scope = mapConversation?.place || (recentMap.places.length === 1 ? recentMap.places[0] : null);
     const placeFollowUp = /^(那|它|这|這|那里|裡|そ[こち]|거기)|[门門]票|[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|[预預][约約]|怎么(去|走)|怎麼(去|走)|地[铁鐵]|\b(?:ticket|hours|open|close|metro|there|this place)\b/i;
     const grounded = scope && placeFollowUp.test(interpreted) && !referencedPlaces(interpreted, true).length
       ? (scope.name + '。' + interpreted).slice(0, 600) : interpreted;
@@ -896,9 +908,10 @@
       narrateAutomatically(job.answer);
     } catch {
       if (activeChat !== job) return;
-      const copy = xiaowuChatText[job.locale];
-      finishChat(job, job.text ? copy.interrupted : copy.unavailable);
-      if (!job.text) restoreQuestion(clean);
+      displayChatMode(reception.markUnavailable());
+      if (job.text) finishChat(job, xiaowuChatText[job.locale].interrupted);
+      else if (mapRequest) showMapAnswer(job, interpreted, mapRequest);
+      else showSavedAnswer(job, replyFor(grounded));
     }
   }
 
