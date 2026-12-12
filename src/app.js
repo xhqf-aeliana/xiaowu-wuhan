@@ -730,6 +730,7 @@
   }
 
   function mountTurn(question, locale) {
+    chatLog.lastElementChild?.querySelector('.chat-followups')?.remove();
     const index = ++turnNumber;
     const turn = document.createElement('div');
     turn.className = 'chat-turn';
@@ -789,9 +790,55 @@
     if (autoSpeech && button && (currentView === 'reception' || mapConversation) && !document.hidden) readReply(button);
   }
 
+  function starterQuestions(locale) {
+    return locale === 'zh-CN' ? ['武汉有什么好玩的？', '规划武汉两天行程', '智民里怎么去？'] : langs[locale].prompts;
+  }
+
+  function addChatFollowups(job, options = []) {
+    const labels = { 'zh-CN': '接着问', 'zh-TW': '接著問', 'en-US': 'Suggested follow-ups',
+      'ja-JP': '続けて質問', 'ko-KR': '이어서 질문하기' };
+    const key = text => normalize(text).replace(/[。？！.!?]+$/u, '');
+    const group = document.createElement('div');
+    group.className = 'chat-prompts chat-followups';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', labels[job.locale]);
+    const seen = new Set([key(job.question)]);
+    for (const option of options) {
+      const { label, question } = typeof option === 'string' ? { label: option, question: option } : option;
+      if (!label || !question || seen.has(key(question))) continue;
+      seen.add(key(question));
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.dataset.chatFollowup = question;
+      group.append(button);
+      if (group.childElementCount >= 3) break;
+    }
+    if (group.childElementCount) job.answer.append(group);
+  }
+
+  function savedFollowups(job, response) {
+    if (job.locale !== 'zh-CN') return [];
+    if (response.trip) return [
+      response.trip.duration === 'half' ? '改成两天' : '改成半天',
+      response.trip.companion === 'family' ? '改成带长辈' : '改成带孩子',
+      response.trip.startDate ? '先不定日期' : '改到周一'
+    ];
+    if (response.placeCards) return ['第一个怎么去？', '第二个怎么去？', '规划武汉两天行程'];
+    const place = response.places?.length === 1 && response.places[0];
+    const visit = place && visits[place.id];
+    if (!place) return [];
+    const question = normalize(job.question);
+    return [
+      (visit?.transit || place.metro) && !/怎么[去走到]|地铁|交通/.test(question) && '怎么去？',
+      visit?.tickets && !/门票|多少钱|票价|预约/.test(question) && '门票或预约？',
+      visit?.hours && !/开放|几点|周一|开门|闭馆/.test(question) && '几点开放？'
+    ].filter(Boolean);
+  }
+
   function showSavedAnswer(job, response) {
     if (!response) {
-      showLocalMessage(job, receptionSmallTalk[job.locale][3], false);
+      showLocalMessage(job, receptionSmallTalk[job.locale][3], false, starterQuestions(job.locale));
       return;
     }
     if (response.message) {
@@ -818,18 +865,20 @@
       showLiveActions(job, { places: response.placeCards ? response.places.map(place => place.id) : [],
         sources: response.sources, saved: true });
     }
+    addChatFollowups(job, savedFollowups(job, response));
     finishChat(job);
     chatLog.scrollTop = chatLog.scrollHeight;
     showComposer();
     narrateAutomatically(job.answer);
   }
 
-  function showLocalMessage(job, text, remember = true) {
+  function showLocalMessage(job, text, remember = true, options = []) {
     job.text = text;
     job.body.classList.remove('chat-pending');
     job.body.textContent = text;
     if (remember) rememberChat(job, job.question);
     showLiveActions(job, {});
+    addChatFollowups(job, options);
     finishChat(job);
     chatLog.scrollTop = chatLog.scrollHeight;
     showComposer();
@@ -915,7 +964,7 @@
     const interpreted = spoken ? correctSpeech(clean) : clean;
     const social = localSocialReply(interpreted, job.locale);
     if (social) {
-      showLocalMessage(job, social);
+      showLocalMessage(job, social, true, starterQuestions(job.locale));
       return;
     }
     if (transitPlace && lang.startsWith('zh')) {
@@ -940,7 +989,8 @@
     const savedReply = () => {
       if (job.locale === 'zh-CN' && !scope && !named.length && placeQuestion && recentMap.places.length > 1) {
         showLocalMessage(job, '你问的是哪一处？可以说「第一个」或景点名：' +
-          recentMap.places.map(place => place.name).join('、') + '。', false);
+          recentMap.places.map(place => place.name).join('、') + '。', false,
+          recentMap.places.map(place => ({ label: place.name, question: place.name + '，' + interpreted })));
       } else showSavedAnswer(job, replyFor(grounded));
     };
     const mode = await reception.status();
@@ -1077,6 +1127,19 @@
     announce(await copyText(content, button) ? copy.copied : copy.copyFailed);
   }
   chatLog.addEventListener('click', event => {
+    const followup = event.target.closest('[data-chat-followup]');
+    if (followup) {
+      if (followup.closest('.chat-turn') !== chatLog.lastElementChild) return;
+      ask(followup.dataset.chatFollowup);
+      if (event.detail === 0) {
+        const next = chatLog.lastElementChild?.querySelector('.chat-answer');
+        if (next) {
+          next.tabIndex = -1;
+          next.focus({ preventScroll: true });
+        }
+      }
+      return;
+    }
     const map = event.target.closest('[data-chat-map]');
     if (map && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
       event.preventDefault();
