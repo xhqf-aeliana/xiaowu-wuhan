@@ -1,3 +1,30 @@
+# 小武部署和验收
+
+[正式站](https://xiaowu.new.tg/) 使用 Cloudflare Pages，跟踪 GitHub `main`。构建命令为 `python3 scripts/build.py`，输出目录为 `dist`。不要把生成的 `dist` 提交到 GitHub。
+
+- Cloudflare Pages 首页按需加载图片与语音；`saig_receptionist_workbench.html` 保留为可单独打开的离线版。本地默认构建也保留完整单文件。
+- 正式站当前可使用内置导览、路线、基本聊天和已收录问答。自由问答依赖另行配置的同源在线服务；不应把 HTML 回退响应当成 API 健康检查成功。
+
+## 改动验证
+
+```shell
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/build.py
+python scripts/smoke_mobile.py
+```
+
+想使用已安装的 Chromium 或 Edge，可传入 `--browser` 和浏览器程序路径。线上发布后，把命令中的 `COMMIT_SHA` 换成 GitHub 提交号：
+
+```shell
+python scripts/smoke_mobile.py --url https://xiaowu.new.tg/ --expect-revision COMMIT_SHA
+```
+
+线上检查会核对部署提交、首页体积与手机视口下的问答、行程、路线复制和地图交互。脚本模拟剪贴板，不会覆盖测试者的实际剪贴板。若线上未来改用自由问答后端，仍应分别回归在线回答和未连接时的内置回答。原 Vercel 部署示例保留在本文件下方，供独立部署参考。
+
+---
+
+
 # 小武 v91 · 从 GitHub 部署到 Vercel
 
 ## 第一次上传

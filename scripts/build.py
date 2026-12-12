@@ -87,6 +87,12 @@ def build():
                 publish_asset(relative)
         index = portable
 
+    # The public HTML carries only the Git commit ID, so deployment checks can reject stale releases.
+    revision = os.environ.get("CF_PAGES_COMMIT_SHA", "")
+    if hosted and re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+        version = f'<meta name="xiaowu-revision" content="{revision.lower()}">\n'.encode("ascii")
+        index = index.replace(b"</head>", version + b"</head>", 1)
+
     (DIST / "index.html").write_bytes(index)
     print(f"Built Wuhan guide ({len(index):,} homepage bytes; {len(portable):,} portable bytes)")
 
