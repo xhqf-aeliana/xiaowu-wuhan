@@ -1,7 +1,8 @@
-"""Build the portable Wuhan guide with the Python standard library."""
+"""Build the Wuhan guide. Cloudflare Pages gets a lighter homepage; local builds stay portable."""
 
 import base64
 import json
+import os
 from pathlib import Path
 import re
 from shutil import copyfile
@@ -11,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "saig_receptionist_workbench_editable.html"
 DIST = ROOT / "dist"
 PHOTO_PATH = re.compile(r"\.\./assets/images/[\w.-]+\.(?:jpg|webp)")
+MEDIA_PATH = re.compile(r"\.\./assets/(?P<folder>images|audio)/(?P<filename>[\w.-]+\.(?:jpg|webp|mp3|wav))")
+MEDIA_MIME = {".jpg": "image/jpeg", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav"}
 
 
 def inline_asset(path, mime):
@@ -47,26 +50,45 @@ def build():
     html = html.replace('id="scenic-visit-data">{}</script>', 'id="scenic-visit-data">' + visit_data + '</script>')
     html = re.sub(r'<link rel="stylesheet" href="(?P<css>[^"]+)">'
                   r'|<script src="(?P<script>[^"]+)"></script>', inline_resource, html)
-    assets = {}
-    mime_types = {".jpg": "image/jpeg", ".webp": "image/webp", ".mp3": "audio/mpeg", ".wav": "audio/wav"}
-
-    def asset(match):
-        relative = Path(match["folder"]) / match["filename"]
-        if relative not in assets:
-            assets[relative] = inline_asset(ROOT / "assets" / relative, mime_types[relative.suffix])
-        return assets[relative]
-
-    html = re.sub(r"\.\./assets/(?P<folder>images|audio)/(?P<filename>[\w.-]+\.(?:jpg|webp|mp3|wav))", asset, html)
-    content = html.encode("utf-8")
+    hosted = os.environ.get("CF_PAGES") == "1"
+    inline = {}
     DIST.mkdir(exist_ok=True)
-    for filename in ("index.html", "saig_receptionist_workbench.html"):
-        (DIST / filename).write_bytes(content)
-    audio_dir = DIST / "audio"
-    audio_dir.mkdir(exist_ok=True)
-    for relative in assets:
-        if relative.parts[0] == "audio":
-            copyfile(ROOT / "assets" / relative, audio_dir / relative.name)
-    print(f"Built portable Wuhan guide ({len(content):,} bytes)")
+
+    def relative_asset(match):
+        return Path(match["folder"]) / match["filename"]
+
+    def embed_asset(match):
+        relative = relative_asset(match)
+        if relative not in inline:
+            inline[relative] = inline_asset(ROOT / "assets" / relative, MEDIA_MIME[relative.suffix])
+        return inline[relative]
+
+    portable = MEDIA_PATH.sub(embed_asset, html).encode("utf-8")
+    # Keep the original downloadable single-file guide, including photos and audio.
+    (DIST / "saig_receptionist_workbench.html").write_bytes(portable)
+
+    def publish_asset(relative):
+        target = DIST / relative
+        target.parent.mkdir(exist_ok=True)
+        copyfile(ROOT / "assets" / relative, target)
+
+    if hosted:
+        # Leave media as real URLs so the browser can load only what is visible or played.
+        def served_asset(match):
+            return "./" + relative_asset(match).as_posix()
+
+        for relative in inline:
+            publish_asset(relative)
+        index = MEDIA_PATH.sub(served_asset, html).encode("utf-8")
+    else:
+        # The local HTTP service can already serve the built-in voice files separately.
+        for relative in inline:
+            if relative.parts[0] == "audio":
+                publish_asset(relative)
+        index = portable
+
+    (DIST / "index.html").write_bytes(index)
+    print(f"Built Wuhan guide ({len(index):,} homepage bytes; {len(portable):,} portable bytes)")
 
 
 if __name__ == "__main__":
