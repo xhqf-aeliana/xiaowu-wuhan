@@ -10,6 +10,7 @@
     home: '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/>',
     city: '<path d="M2 20h20M5 20v-7h14v7M3 13l9-5 9 5M7 10V7h10v3M6 7l6-4 6 4M9 16v4m6-4v4"/>',
     community: '<circle cx="12" cy="5" r="2.6"/><circle cx="4.8" cy="15" r="2.5"/><circle cx="19.2" cy="15" r="2.5"/><path d="m10.4 7.2-4 5.1m7.2-5.1 4 5.1m-10 3h8"/>',
+    catalog: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     travel: '<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V4h6v3m-7 4v6m8-6v6"/>',
     map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5zm6-2v16m6-14v16"/>',
     saig: '<path d="M9 21h6m-3-4v4M7 4h10v6a5 5 0 0 1-10 0Zm0 2H3v2a3 3 0 0 0 4 3m10-5h4v2a3 3 0 0 1-4 3"/>',
@@ -303,11 +304,13 @@
     if (location.hash === '#main-content') return;
     const [key, search = ''] = location.hash.slice(1).split('?');
     const params = new URLSearchParams(search);
-    const target = views.includes(key) ? key : 'reception';
-    const changed = target !== currentView;
+    const catalog = key === 'catalog' || (key === 'map' && params.get('catalog') === '1');
+    const target = catalog ? 'map' : views.includes(key) ? key : 'reception';
+    const wasCatalog = currentView === 'map' && !$('scenic-catalogue').hidden;
+    const changed = target !== currentView || catalog !== wasCatalog;
     const handoff = $('scenic-chat-bar');
     const returnPosition = currentView === 'map' && target === 'reception' && !handoff.hidden ? chatReturn : null;
-    const fromChat = target === 'map' && Boolean(window.history.state?.xiaowuChatMap && chatReturn);
+    const fromChat = target === 'map' && !catalog && Boolean(window.history.state?.xiaowuChatMap && chatReturn);
     if (changed) {
       stopReading();
       voiceInput.cancel();
@@ -320,7 +323,7 @@
     for (const view of views) $('view-' + view).hidden = view !== target;
     handoff.hidden = !fromChat;
     for (const anchor of document.querySelectorAll('[data-nav]')) {
-      if (anchor.dataset.nav === target) anchor.setAttribute('aria-current', 'page');
+      if (anchor.dataset.nav === (catalog ? 'catalog' : target)) anchor.setAttribute('aria-current', 'page');
       else anchor.removeAttribute('aria-current');
     }
     if (target === 'map') {
@@ -329,7 +332,7 @@
         tourId: params.get('tour'),
         scopeId: params.get('scope'),
         routeIds: (params.get('stops') || '').split(',').slice(0, 12),
-        showCatalogue: params.get('catalog') === '1'
+        showCatalogue: catalog
       });
       if (changed && fromChat && wideGuide.matches && (params.has('place') || params.has('stops'))) {
         showMapConversation(mapGuide.selectedPlace());
@@ -354,6 +357,7 @@
 
   function applyLanguage() {
     const pack = langs[lang];
+    document.documentElement.lang = lang;
     const catalogue = {
       'zh-CN': ['搜景点、地铁站或片区', '没有匹配的地点。试试其他关键词或地点类型。', '高德地点详情', '在高德搜索'],
       'zh-TW': ['搜尋景點、捷運站或區域', '找不到相符的地點。試試其他關鍵詞或地點類型。', '高德地點詳情', '在高德搜尋'],
@@ -368,6 +372,7 @@
         ['entry' + name, pack.entries[i][0]], ['entry' + name + 'Desc', pack.entries[i][1]]
       ]),
       ...['ask', 'chatTitle', 'chatSub', 'placeholder', 'send', 'reset'].map((key, i) => [key, pack.chat[i]]),
+      ['catalogTitle', { 'zh-CN': '武汉地点清单', 'zh-TW': '武漢地點清單', 'en-US': 'Explore Wuhan', 'ja-JP': '武漢の名所一覧', 'ko-KR': '우한 명소 목록' }[lang]],
       ['stopChat', xiaowuChatText[lang].stop],
       ['backToChat', xiaowuChatText[lang].backToChat], ['mapDetails', pack.chat[9]],
       ['mapLocate', xiaowuChatText[lang].mapLink],
@@ -390,7 +395,6 @@
       button.textContent = prompt;
       return button;
     }));
-    document.documentElement.lang = lang;
     $('lang-select').value = lang;
     saveLocal('xiaowu_language', lang);
     voiceInput.refresh();
@@ -1033,7 +1037,7 @@
   });
   document.addEventListener('click', event => {
     const target = event.target.closest('a[href^="#"]');
-    if (target && target.getAttribute('href') === location.hash && views.includes(location.hash.slice(1))) showView(true);
+    if (target && target.getAttribute('href') === location.hash && (location.hash === '#catalog' || views.includes(location.hash.slice(1)))) showView(true);
   });
   window.addEventListener('hashchange', () => showView(true));
   window.visualViewport?.addEventListener('resize', () => {

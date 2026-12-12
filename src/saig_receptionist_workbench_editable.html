@@ -18,7 +18,7 @@
       </a>
       <nav class="app-nav" aria-label="主导航">
         <a href="#reception" data-nav="reception" aria-current="page"><span class="nav-icon" data-icon="home"></span><span data-copy="navHome">接待</span></a>
-        <a href="#wuhan" data-nav="wuhan"><span class="nav-icon" data-icon="city"></span><span data-copy="navWuhan">武汉</span></a>
+        <a href="#catalog" data-nav="catalog"><span class="nav-icon" data-icon="catalog"></span><span data-copy="mapList">清单</span></a>
         <a href="#community" data-nav="community"><span class="nav-icon" data-icon="community"></span><span data-copy="navCommunity">社区</span></a>
         <a href="#travel" data-nav="travel"><span class="nav-icon" data-icon="travel"></span><span data-copy="navTravel">行程</span></a>
         <a href="#map" data-nav="map"><span class="nav-icon" data-icon="map"></span><span data-copy="navMap">导览</span></a>
@@ -214,7 +214,7 @@
 
     <section class="view scenic-view" id="view-map" hidden>
       <header class="scenic-heading">
-        <h1 data-copy="mapTitle">武汉手绘游览图</h1>
+        <h1><span id="scenic-map-title" data-copy="mapTitle">武汉手绘游览图</span><span id="scenic-list-title" hidden><span data-copy="catalogTitle">武汉地点清单</span> <span id="scenic-result-count" aria-live="polite"></span></span></h1>
         <p id="scenic-instructions" data-copy="mapDesc">点片区看景点，拖动或双指缩放探索。</p>
       </header>
       <div class="scenic-chat-bar" id="scenic-chat-bar" hidden>
@@ -227,11 +227,15 @@
         </button>
       </div>
       <div class="scenic-layout" id="scenic-layout">
-        <figure class="scenic-board" aria-labelledby="scenic-legend">
+        <figure class="scenic-board" aria-labelledby="scenic-map-title">
           <div class="scenic-scopes" id="scenic-scopes" role="group" aria-label="导览范围">
             <button type="button" data-scenic-scope="wide" data-copy="mapWide" title="全市总览" aria-controls="scenic-viewport" aria-pressed="true">全市</button>
             <button type="button" data-scenic-scope="urban" data-copy="mapUrban" title="城区细图" aria-controls="scenic-viewport" aria-pressed="false">城区</button>
-            <button type="button" id="scenic-list-toggle" data-copy="mapList" aria-controls="scenic-catalogue" aria-pressed="false">清单</button>
+            <label class="scenic-search" id="scenic-search-field" hidden>
+              <span class="sr-only" data-copy="mapSearch">搜景点、地铁站或片区</span>
+              <span data-icon="search" aria-hidden="true"></span>
+              <input type="search" id="scenic-search" placeholder="搜景点、地铁站或片区" autocomplete="off" aria-controls="scenic-results">
+            </label>
             <label class="scenic-filter">
               <span class="sr-only" data-copy="mapFilter">地点类型</span>
               <select id="scenic-filter" aria-controls="scenic-viewport scenic-catalogue">
@@ -262,13 +266,7 @@
             <div class="scenic-areas" id="scenic-areas" role="group" aria-label="游览片区"></div>
             <div class="scenic-areas" id="scenic-landmarks" role="group" aria-label="图中地标"></div>
           </div>
-          <section id="scenic-catalogue" class="scenic-catalogue" aria-labelledby="scenic-catalogue-title" hidden>
-            <h2 id="scenic-catalogue-title"><span data-copy="mapPlaces">武汉地点</span> <span id="scenic-result-count" aria-live="polite"></span></h2>
-            <label class="scenic-search">
-              <span class="sr-only" data-copy="mapSearch">搜景点、地铁站或片区</span>
-              <span data-icon="search" aria-hidden="true"></span>
-              <input type="search" id="scenic-search" placeholder="搜景点、地铁站或片区" autocomplete="off" aria-controls="scenic-results">
-            </label>
+          <section id="scenic-catalogue" class="scenic-catalogue" aria-labelledby="scenic-list-title" hidden>
             <p class="muted-note scenic-list-empty" id="scenic-list-empty" data-copy="mapEmpty" hidden>没有匹配的地点。试试其他关键词或地点类型。</p>
             <ul id="scenic-results" class="scenic-results" role="list"></ul>
           </section>

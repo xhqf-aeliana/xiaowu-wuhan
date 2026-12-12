@@ -80,13 +80,12 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
   const search = $('search');
   const catalogue = $('catalogue');
   const results = $('results');
-  const listToggle = $('list-toggle');
   const sheet = $('sheet');
   const navigation = $('navigation');
   const locate = $('place-on-map');
   const mobile = matchMedia('(max-width: 849px)');
   let listing = false;
-  let catalogueStart;
+  let catalogueFilter = 'all';
   let scope = 'wide';
   let tour = outerTours[0];
   let selected = byId.get(tour.featured);
@@ -180,16 +179,23 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
 
   function updateButtons() {
     for (const button of scopeButtons) {
+      button.hidden = listing;
       button.setAttribute('aria-pressed', String(!listing && button.dataset.scenicScope === scope));
     }
-    listToggle.setAttribute('aria-pressed', String(listing));
   }
 
   function drawCatalogue() {
     const pool = places.filter(place => filter.value === 'all' || placeKind(place) === filter.value);
     const matches = findPlaces(search.value, pool);
-    $('result-count').textContent = matches.length + ' 处';
+    $('result-count').textContent = matches.length + (document.documentElement.lang.startsWith('zh') ? ' 处' : '');
     $('list-empty').hidden = matches.length > 0;
+    detailSlot.hidden = !matches.length;
+    if (matches.length && !matches.some(place => place.id === selected.id)) {
+      selected = matches[0];
+      tour = byPlace.get(selected.id) || tour;
+      customStops = [];
+      drawRoute();
+    }
     results.innerHTML = matches.map(place =>
       '<li><button type="button" class="scenic-catalog-card" data-catalog-place="' + escapeHtml(place.id) +
       '" aria-controls="scenic-place" aria-pressed="' +
@@ -209,16 +215,19 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
   }
 
   function setCatalogue(show) {
-    if (show && !listing) catalogueStart = { place: selected, filter: filter.value };
     listing = show;
+    $('map-title').hidden = show;
+    $('list-title').hidden = $('search-field').hidden = !show;
+    scopes.parentElement.setAttribute('aria-labelledby', show ? 'scenic-list-title' : 'scenic-map-title');
     $('viewport').hidden = $('caption').hidden = show;
     $('instructions').hidden = show;
     $('layout').toggleAttribute('data-catalogue', show);
-    $('catalogue').hidden = !show;
+    catalogue.hidden = !show;
     locate.hidden = !show;
     navigation.classList.toggle('secondary', show);
     navigation.classList.toggle('primary', !show);
     if (show) drawCatalogue();
+    else detailSlot.hidden = false;
     updateButtons();
   }
 
@@ -406,8 +415,7 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
     if (customStops.length) params.set('stops', customStops.map(place => place.id).join(','));
     else params.set('tour', tour.id);
     params.set('place', selected.id);
-    if (listing) params.set('catalog', '1');
-    history.replaceState(history.state, '', '#map?' + params.toString());
+    history.replaceState(history.state, '', (listing ? '#catalog?' : '#map?') + params.toString());
   }
 
   function restorePlace() {
@@ -452,50 +460,24 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
 
   function chooseScope(nextScope) {
     if (filter.value !== 'all' && !matchingMarkers(nextScope).length) filter.value = 'all';
-    const keepPlace = listing && byPlace.get(selected.id)?.scope === nextScope &&
-      (filter.value === 'all' || placeKind(selected) === filter.value);
-    setCatalogue(false);
     customStops = [];
-    if (!keepPlace) {
-      tour = nextScope === 'wide' ? outerTours[0] : urbanTours[0];
-      const match = filter.value === 'all' ? null : matchingMarkers(nextScope)[0];
-      if (match) tour = byPlace.get(match.id);
-      selected = byId.get(match ? match.id : tour.featured);
-    }
+    tour = nextScope === 'wide' ? outerTours[0] : urbanTours[0];
+    const match = filter.value === 'all' ? null : matchingMarkers(nextScope)[0];
+    if (match) tour = byPlace.get(match.id);
+    selected = byId.get(match ? match.id : tour.featured);
     detailSlot.before(itinerary);
     drawRoute();
-    showScope(nextScope, keepPlace ? artworkById.get(selected.id) : undefined);
+    showScope(nextScope);
     reflectSelection();
   }
 
   scopes.addEventListener('click', event => {
     const button = event.target.closest('[data-scenic-scope]');
-    if (button && (listing || button.dataset.scenicScope !== scope)) chooseScope(button.dataset.scenicScope);
-  });
-  function showPlaceOnMap() {
-    dismiss();
-    if (filter.value !== 'all' && filter.value !== placeKind(selected)) filter.value = 'all';
-    setCatalogue(false);
-    showScope(tour.scope, artworkById.get(selected.id));
-    reflectSelection();
-  }
-
-  listToggle.addEventListener('click', () => {
-    if (!listing) {
-      setCatalogue(true);
-    } else if (selected !== catalogueStart.place) {
-      showPlaceOnMap();
-    } else {
-      setCatalogue(false);
-      if (filter.value !== catalogueStart.filter) applyMapFilter();
-    }
-    reflectSelection();
+    if (button && button.dataset.scenicScope !== scope) chooseScope(button.dataset.scenicScope);
   });
   locate.addEventListener('click', () => {
-    showPlaceOnMap();
-    const viewport = $('viewport');
-    viewport.scrollIntoView({ block: 'nearest' });
-    viewport.focus({ preventScroll: true });
+    dismiss();
+    location.hash = '#map?place=' + encodeURIComponent(selected.id);
   });
   search.addEventListener('input', drawCatalogue);
 
@@ -505,8 +487,10 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
   }
 
   filter.addEventListener('change', () => {
-    if (listing) drawCatalogue();
-    else applyMapFilter();
+    if (listing) {
+      catalogueFilter = filter.value;
+      drawCatalogue();
+    } else applyMapFilter();
   });
 
   areas.addEventListener('click', event => {
@@ -569,8 +553,7 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
 
   function open({ placeId, tourId, scopeId, routeIds, showCatalogue }) {
     dismiss();
-    filter.value = 'all';
-    setCatalogue(false);
+    filter.value = showCatalogue ? catalogueFilter : 'all';
     customStops = [...new Set(routeIds)].map(id => byId.get(id)).filter(Boolean);
     const requestedPlace = byId.get(placeId);
     const requestedTour = tours.find(area => area.id === tourId);
@@ -579,18 +562,23 @@ function createScenicGuide({ places, escapeHtml, findPlaces, isSaved, visits, vi
       selected = customStops.includes(requestedPlace) ? requestedPlace : customStops[0];
       tour = byPlace.get(selected.id) || defaultTour;
     } else {
-      tour = byPlace.get(placeId) || requestedTour || defaultTour;
-      selected = requestedPlace || byId.get(tour.featured);
+      const firstPlace = showCatalogue && !requestedTour ? places[0] : null;
+      selected = requestedPlace || firstPlace || byId.get((requestedTour || defaultTour).featured);
+      tour = byPlace.get(selected.id) || requestedTour || defaultTour;
     }
     if (requestedPlace && !tourId && !customStops.length) itinerary.before(detailSlot);
     else detailSlot.before(itinerary);
     drawRoute();
+    setCatalogue(showCatalogue);
+    if (showCatalogue) {
+      scope = tour.scope;
+      return;
+    }
     let focus;
     if (customStops.length) focus = requestedPlace ? artworkById.get(selected.id) : routeFocus();
     else if (requestedPlace) focus = artworkById.get(selected.id);
     else if (requestedTour?.scope === 'wide' && tour.scope === 'wide' && !customStops.length) focus = regionFocus(tour);
     showScope(tour.scope, focus);
-    if (showCatalogue) setCatalogue(true);
   }
 
   return { open, updateBookmark, dismiss, presentSelection: presentPlace, selectedPlace: () => selected,
