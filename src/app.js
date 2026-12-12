@@ -624,23 +624,43 @@
       if (zhiminli !== valleyCampus) clip = zhiminli ? 'zhiminli' : 'valley-campus';
       return { title: pack.entries[1][0], paragraphs: [localBriefs[lang][1]], href: '#community', action: pack.chat[9], clip };
     }
-    if (/[周週]一|星期一|闭馆|monday/.test(query) && lang === 'zh-CN') {
+    const place = referencedPlaces(query)[0];
+    if (!place && /[周週]一|星期一|闭馆|monday/.test(query) && lang === 'zh-CN') {
       return {
         title: '周一怎么逛武汉？',
         paragraphs: ['湖北省博物馆、江汉关博物馆等常规周一闭馆。可改逛黄鹤楼、东湖听涛或汉口老街，节假日安排以场馆公告为准。'],
         href: '#travel', action: '打开行程规划', clip: 'monday'
       };
     }
-    const place = referencedPlaces(query)[0];
     if (place) {
       const visit = visits[place.id] || {};
+      const asksTicket = /[门門]票|票[价價]|[预預][约約]|收[费費]|免[费費]|要[钱錢]|多少[钱錢]|ticket|admission/.test(query);
+      const asksHours = /[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|[周週]一|星期一|hours|when .*open/.test(query);
+      const asksTransit = /怎么[去走到]|怎麼[去走到]|地[铁鐵]|交通|how .*get|metro/.test(query);
       const relevant = [
-        /[门門]票|票[价價]|[预預][约約]|ticket|admission/.test(query) && visit.tickets,
-        /[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|hours|when .*open/.test(query) && visit.hours,
-        /怎么[去走到]|怎麼[去走到]|[地轨軌]铁|地鐵|交通|how .*get|metro/.test(query) && (visit.transit || place.metro)
+        asksTicket && (visit.tickets || (lang === 'zh-CN' && '导览暂未核实这里的票价或预约要求。')),
+        asksHours && (visit.hours || (lang === 'zh-CN' && '导览暂未核实这里的开放时段。')),
+        asksTransit && (visit.transit || place.metro)
       ].filter(Boolean);
+      if (lang === 'zh-CN' && (asksTicket || asksHours) && (visit.tickets && asksTicket || visit.hours && asksHours)) {
+        relevant.push('以上是导览收录的常规信息，出发前请看场馆公告。');
+      }
       return { title: place.name, paragraphs: relevant.length ? relevant : [visit.description || place.description, visit.transit || place.metro],
-        href: mapLink(place), action: xiaowuChatText[lang].mapLink, clip: relevant.length ? '' : place.id, places: [place] };
+        href: mapLink(place), action: xiaowuChatText[lang].mapLink, clip: relevant.length ? '' : place.id, places: [place],
+        sources: visit.sources };
+    }
+    if (lang === 'zh-CN' && /(?:武汉.{0,8}(?:好玩|推荐|必去|必玩|怎么逛|怎么玩|去哪|玩什么)|(?:好玩|推荐|第一次|初次).{0,10}(?:武汉|江城)|^武汉旅游[。！!？?]?$)/.test(query)) {
+      return {
+        title: '第一次逛武汉，可以这样选',
+        paragraphs: [
+          '① 想看武汉地标：登黄鹤楼，看长江和三镇。',
+          '② 想慢慢散步：去东湖听涛，从梨园一带进湖边。',
+          '③ 想逛老街、拍照片：去黎黄陂路，看巴公房子和红砖老街。',
+          '可以直接点地点上图，也可以问我「第二个怎么去？」。'
+        ],
+        places: ['m-yct', 'm-eastlake', 'm-lihuangpi'].map(id => placeById.get(id)).filter(Boolean),
+        placeCards: true, href: '#travel', action: '按时间排个行程'
+      };
     }
     if (!/武[汉漢]|wuhan|漢口|汉口|湖北|江城|三镇|三鎮|우한/.test(query)) return null;
     return { title: pack.entries[0][0], paragraphs: [localBriefs[lang][0]], href: '#wuhan', action: pack.chat[9], clip: 'wuhan' };
@@ -757,6 +777,10 @@
     job.answer.innerHTML = '<h3>' + escapeHtml(response.title) + '</h3>' +
       response.paragraphs.map(text => '<p>' + escapeHtml(text) + '</p>').join('') +
       '<div class="actions">' + next + (playback.canRead(response.clip, job.locale) ? audioButton(job.locale) : '') + '</div>';
+    if (response.placeCards || response.sources?.length) {
+      showLiveActions(job, { places: response.placeCards ? response.places.map(place => place.id) : [],
+        sources: response.sources, saved: true });
+    }
     finishChat(job);
     chatLog.scrollTop = chatLog.scrollHeight;
     showComposer();
@@ -796,7 +820,7 @@
         escapeHtml(langs[job.locale].entries[feature[result.feature]][0]) + ' ↗</a>');
     }
     if (result.voice && job.locale.startsWith('zh')) job.answer.setAttribute('data-live-voice', '');
-    if (job.answer.hasAttribute('data-live-voice') || playback.canRead('', job.locale)) actions.push(audioButton(job.locale));
+    if (!result.saved && (job.answer.hasAttribute('data-live-voice') || playback.canRead('', job.locale))) actions.push(audioButton(job.locale));
     const sources = Array.isArray(result.sources) ? result.sources.filter(source => typeof source?.name === 'string').slice(0, 3) : [];
     const references = sources.length ? '<details class="chat-sources"><summary>' + escapeHtml(language.sources) + '</summary>' +
       sources.map(source => {
@@ -869,16 +893,25 @@
       showMapAnswer(job, interpreted, mapRequest);
       return;
     }
-    const scope = mapConversation?.place || (recentMap.places.length === 1 ? recentMap.places[0] : null);
-    const placeFollowUp = /^(那|它|这|這|那里|裡|そ[こち]|거기)|[门門]票|[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|[预預][约約]|怎么(去|走)|怎麼(去|走)|地[铁鐵]|\b(?:ticket|hours|open|close|metro|there|this place)\b/i;
-    const grounded = scope && placeFollowUp.test(interpreted) && !referencedPlaces(interpreted, true).length
-      ? (scope.name + '。' + interpreted).slice(0, 600) : interpreted;
+    const choice = interpreted.normalize('NFKC').match(/^(?:那\s*)?第([一二两兩三四1-4])(?:个|個|站|处|處)?/u);
+    const choiceIndex = choice ? ('一二三四'.indexOf(choice[1].replace(/[两兩]/, '二')) + 1 || Number(choice[1])) - 1 : -1;
+    const scope = recentMap.places[choiceIndex] || mapConversation?.place || (recentMap.places.length === 1 ? recentMap.places[0] : null);
+    const placeFollowUp = /^(那|它|这|這|那里|裡|そ[こち]|거기)|[门門]票|[开開]放|[开開][门門]|[闭閉][馆館园園]|几点|幾點|[预預][约約]|[周週]一|星期一|多少[钱錢]|免[费費]|怎么[去走到]|怎麼[去走到]|地[铁鐵]|\b(?:ticket|hours|open|close|metro|there|this place)\b/i;
+    const named = referencedPlaces(interpreted, true);
+    const placeQuestion = placeFollowUp.test(interpreted) || choice !== null;
+    const grounded = scope && placeQuestion && !named.length ? (scope.name + '。' + interpreted).slice(0, 600) : interpreted;
+    const savedReply = () => {
+      if (job.locale === 'zh-CN' && !scope && !named.length && placeQuestion && recentMap.places.length > 1) {
+        showLocalMessage(job, '你问的是哪一处？可以说「第一个」或景点名：' +
+          recentMap.places.map(place => place.name).join('、') + '。', false);
+      } else showSavedAnswer(job, replyFor(grounded));
+    };
     const mode = await reception.status();
     if (activeChat !== job) return;
     displayChatMode(mode);
     if (!mode.chat) {
       if (mapRequest) showMapAnswer(job, interpreted, mapRequest);
-      else showSavedAnswer(job, replyFor(grounded));
+      else savedReply();
       return;
     }
     try {
@@ -911,7 +944,7 @@
       displayChatMode(reception.markUnavailable());
       if (job.text) finishChat(job, xiaowuChatText[job.locale].interrupted);
       else if (mapRequest) showMapAnswer(job, interpreted, mapRequest);
-      else showSavedAnswer(job, replyFor(grounded));
+      else savedReply();
     }
   }
 
