@@ -30,11 +30,13 @@ test('a free-form follow-up carries prior turns, grounding and only verified act
   let called = 0;
   const env = { XIAOWU_AI_ENABLED: '1', AI: { async run(model, input) {
     called++;
-    assert.match(model, /qwen/);
+    assert.equal(model, '@cf/zai-org/glm-4.7-flash');
     assert(input.messages.some(x => x.role === 'assistant' && x.content.includes('黄鹤楼')));
     assert.match(input.messages[0].content, /参考资料.*黄鹤楼/);
-    assert.equal(input.max_tokens, 480);
-    return { response: '<think>not exposed</think>黄鹤楼的票务请查官方公告。' };
+    assert.equal(input.max_completion_tokens, 650);
+    assert.equal(input.chat_template_kwargs.enable_thinking, false);
+    assert.equal(input.messages.at(-1).content, '那预约呢？');
+    return { choices: [{ message: { reasoning_content: 'not exposed', content: '黄鹤楼的票务请查官方公告。' } }] };
   } } };
   const result = await invoke(buildRequest({ question: '那预约呢？', history: past }), env);
   assert.equal(result.status, 200);

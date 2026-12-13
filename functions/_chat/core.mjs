@@ -1,4 +1,4 @@
-const MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
+const MODEL = '@cf/zai-org/glm-4.7-flash';
 const LANGUAGES = new Map(Object.entries({
   'zh-CN': '简体中文', 'zh-TW': '繁體中文', 'en-US': 'English', 'ja-JP': '日本語', 'ko-KR': '한국어'
 }));
@@ -109,12 +109,12 @@ export async function handleChat(request, env, index, visits) {
   try {
     const result = await Promise.race([
       env.AI.run(MODEL, {
-        messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: question + '\n/no_think' }],
-        max_tokens: 480, temperature: 0.38, stream: false
+        messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: question }],
+        max_completion_tokens: 650, chat_template_kwargs: { enable_thinking: false }, temperature: 0.38, stream: false
       }),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('deadline')), 24000); })
     ]);
-    const raw = result?.response ?? result?.choices?.[0]?.message?.content;
+    const raw = result?.choices?.[0]?.message?.content ?? result?.response;
     const text = typeof raw === 'string' ? raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '')
       .replace(/<think>[\s\S]*$/i, '').trim().slice(0, 2800) : '';
     if (!text) return json({ error: 'empty_answer' }, 502);
