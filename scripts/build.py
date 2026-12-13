@@ -72,6 +72,11 @@ def build():
         target.parent.mkdir(exist_ok=True)
         copyfile(ROOT / "assets" / relative, target)
 
+    # Fetch the Mandarin engine on first use, not during initial page load.
+    for asset in (ROOT / "assets" / "tts").rglob("*"):
+        if asset.is_file():
+            publish_asset(asset.relative_to(ROOT / "assets"))
+
     if hosted:
         # Route only the two chat endpoints through Pages Functions, never static media.
         (DIST / "_routes.json").write_text(json.dumps({

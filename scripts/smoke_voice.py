@@ -5,19 +5,22 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 def run(page, url, live, revision):
-    # Observe calls to the OS speech engine without relying on installed voices.
+    # Disable system TTS, but run the real on-device Mandarin engine and Web Audio.
     page.add_init_script("""
     window.spokenReplies = [];
-    Object.defineProperty(window, "SpeechSynthesisUtterance", {
-      value: class { constructor(text) { this.text = text; } }
-    });
-    Object.defineProperty(window, "speechSynthesis", { value: {
-      getVoices: () => [], cancel: () => {},
-      speak(utterance) {
-        window.spokenReplies.push({ text: utterance.text, lang: utterance.lang });
-        setTimeout(() => utterance.onend?.(), 0);
-      }
-    }});
+    Object.defineProperty(window, "speechSynthesis", { value: undefined });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: undefined });
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const result = start.apply(this, args);
+      const samples = this.buffer.getChannelData(0);
+      window.spokenReplies.push({
+        duration: this.buffer.duration,
+        audible: samples.some(sample => Math.abs(sample) > 0.01),
+        running: this.context.state === "running"
+      });
+      return result;
+    };
     """)
     if not live:
         page.route("**/api/chat/health", lambda route: route.fulfill(
@@ -47,7 +50,10 @@ def run(page, url, live, revision):
 
     ask("拖着行李带小朋友下火车，找一个能先歇脚的地方？")
     page.wait_for_function("window.spokenReplies.length > 0")
-    assert page.evaluate("window.spokenReplies[0].lang") == "zh-CN"
+    assert page.evaluate(
+        "window.spokenReplies[0].running && window.spokenReplies[0].audible "
+        "&& window.spokenReplies[0].duration > 0.5"
+    )
     toggle.click()
     expect(toggle).to_have_attribute("aria-pressed", "false")
     page.evaluate("window.spokenReplies.length = 0")
@@ -56,6 +62,9 @@ def run(page, url, live, revision):
     assert page.evaluate("window.spokenReplies.length") == 0
     replay.click()
     page.wait_for_function("window.spokenReplies.length > 0")
+    expect(replay).to_have_attribute("aria-pressed", "true")
+    replay.click()
+    expect(replay).to_have_attribute("aria-pressed", "false")
     page.reload(wait_until="domcontentloaded")
     expect(toggle).to_have_attribute("aria-pressed", "false")
     print("PASS: zh-CN auto playback, disable, manual replay, persistent preference")

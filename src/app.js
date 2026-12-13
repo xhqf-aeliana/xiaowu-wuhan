@@ -183,7 +183,7 @@
     language: () => lang,
     beforeCapture() {
       playback.stop();
-      if (autoSpeech) playback.prime();
+      if (autoSpeech) playback.prime(lang);
     },
     onQuestion: text => ask(text, true),
     onDraft(text) {
@@ -983,7 +983,7 @@
     if (!spoken) voiceInput.cancel();
     stopChat();
     stopReading();
-    if (autoSpeech) playback.prime();
+    if (autoSpeech) playback.prime(lang);
     const job = mountTurn(clean, lang);
     activeChat = job;
     setChatBusy(true);
@@ -1101,7 +1101,7 @@
     autoSpeech = !autoSpeech;
     saveLocal(autoSpeechKey, autoSpeech);
     drawVoiceToggle();
-    if (autoSpeech) playback.prime();
+    if (autoSpeech) playback.prime(lang);
     else stopReading();
   });
   $('btn-focus-chat').addEventListener('click', () => {

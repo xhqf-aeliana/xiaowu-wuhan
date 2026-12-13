@@ -24,7 +24,13 @@ function createVoicePlayback({ buttonLabel, notify }) {
   const canSynthesize = Boolean(synthesizer && window.SpeechSynthesisUtterance);
   const usesMandarin = locale => locale.startsWith('zh');
   // Prefer bundled Mandarin recordings; free-form answers can use device speech.
-  const canRead = (clip, locale) => (usesMandarin(locale) && Object.hasOwn(xiaowuVoiceClips, clip)) || canSynthesize;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const localMandarin = Boolean(/^https?:$/.test(location.protocol) && window.Worker &&
+    window.WebAssembly && window.DecompressionStream && AudioContext);
+  const canRead = (clip, locale) =>
+    (usesMandarin(locale) && (Object.hasOwn(xiaowuVoiceClips, clip) || localMandarin)) || canSynthesize;
+  let context, worker;
+  let requestNumber = 0;
   let current;
   let primed = false;
 
@@ -42,12 +48,25 @@ function createVoicePlayback({ buttonLabel, notify }) {
     media.onended = media.onerror = null;
     media.pause();
     previous.request?.abort();
+    previous.cancelLocal?.();
+    if (previous.source) {
+      previous.source.onended = null;
+      try { previous.source.stop(); } catch {}
+      previous.source.disconnect();
+    }
     if (previous.audioUrl) URL.revokeObjectURL(previous.audioUrl);
     if (previous.utterance) synthesizer.cancel();
     changeButton(previous, false);
   }
 
-  function prime() {
+  function prime(locale = '') {
+    // Resume inside the original tap; the model and synthesis finish later.
+    if (localMandarin && usesMandarin(locale)) {
+      try {
+        context ??= new AudioContext();
+        if (context.state !== 'running') context.resume().catch(() => {});
+      } catch {}
+    }
     if (primed || current) return;
     primed = true;
     // Start a silent clip on this same player inside the question or toggle gesture.
@@ -83,6 +102,57 @@ function createVoicePlayback({ buttonLabel, notify }) {
     notify(item.locale);
   }
 
+  function speakLocally(item, onFailure = () => fail(item)) {
+    if (!localMandarin || current !== item || item.localAttempted) return onFailure();
+    item.localAttempted = true;
+    const text = item.lines.join('\n').replace(/[\x00-\x08\x0b-\x1f]/g, '').slice(0, 1800).trim();
+    if (!text) return onFailure();
+    const id = ++requestNumber;
+    try {
+      worker ??= new Worker(new URL('./tts/mandarin-worker.js', document.baseURI), { type: 'module' });
+      const engine = worker;
+      const cleanup = () => {
+        clearTimeout(timer);
+        engine.removeEventListener('message', receive);
+        engine.removeEventListener('error', recover);
+        item.cancelLocal = null;
+      };
+      const recover = () => {
+        cleanup();
+        engine.terminate();
+        if (worker === engine) worker = null;
+        if (current === item) onFailure();
+      };
+      const receive = async ({ data }) => {
+        if (data.id !== id) return;
+        cleanup();
+        if (current !== item) return;
+        if (data.failed || !(data.wav instanceof ArrayBuffer)) return onFailure();
+        try {
+          if (context?.state === 'running') {
+            const buffer = await context.decodeAudioData(data.wav.slice(0));
+            if (current !== item) return;
+            const source = context.createBufferSource();
+            source.buffer = buffer;
+            source.connect(context.destination);
+            item.source = source;
+            source.onended = () => { if (current === item) stop(); };
+            source.start();
+          } else {
+            // Same media element as the silent primer, for environments that suspend Web Audio.
+            item.audioUrl = URL.createObjectURL(new Blob([data.wav], { type: 'audio/wav' }));
+            playSource(item, item.audioUrl);
+          }
+        } catch { onFailure(); }
+      };
+      const timer = setTimeout(recover, 18000);
+      item.cancelLocal = cleanup;
+      engine.addEventListener('message', receive);
+      engine.addEventListener('error', recover, { once: true });
+      engine.postMessage({ id, text });
+    } catch { item.cancelLocal?.(); onFailure(); }
+  }
+
   function speak(item) {
     if (current !== item) return;
     if (!canSynthesize) {
@@ -104,8 +174,12 @@ function createVoicePlayback({ buttonLabel, notify }) {
       if (voice) utterance.voice = voice;
       item.utterance = utterance;
       utterance.onend = next;
-      utterance.onerror = () => fail(item);
-      try { synthesizer.speak(utterance); } catch { fail(item); }
+      const recover = () => {
+        if (index === 1 && usesMandarin(item.locale) && localMandarin && !item.localAttempted) speakLocally(item);
+        else fail(item);
+      };
+      utterance.onerror = recover;
+      try { synthesizer.speak(utterance); } catch { recover(); }
     }
     next();
   }
@@ -128,7 +202,7 @@ function createVoicePlayback({ buttonLabel, notify }) {
     const same = item.button && current?.button === item.button;
     stop();
     if (toggle && same) return;
-    if (item.loadAudio) prime();
+    if (item.loadAudio || (usesMandarin(item.locale) && localMandarin && !Object.hasOwn(xiaowuVoiceClips, item.clip))) prime(item.locale);
     current = item;
     changeButton(item, true);
     if (item.loadAudio) {
@@ -144,7 +218,9 @@ function createVoicePlayback({ buttonLabel, notify }) {
     }
     const clip = usesMandarin(item.locale) ? xiaowuVoiceClips[item.clip] : '';
     if (!clip) {
-      speak(item);
+      if (usesMandarin(item.locale) && localMandarin && (navigator.maxTouchPoints > 0 || !canSynthesize || !chooseVoice(item.locale))) {
+        speakLocally(item, () => speak(item));
+      } else speak(item);
       return;
     }
     const served = /^https?:$/.test(location.protocol) && clip.startsWith('data:audio/mpeg');
