@@ -78,13 +78,19 @@
         <div class="section-top">
           <div><h2 id="chat-title" data-copy="chatTitle">想问点什么？</h2><p data-copy="chatSub">武汉怎么玩、社区怎么去、比赛何时开始。</p></div>
           <div class="chat-actions-top">
-            <button class="voice-toggle" id="voice-auto" type="button" aria-pressed="true" aria-label="回答自动播报">
-              <span data-icon="speaker"></span><span id="voice-auto-text">自动播报开</span>
-            </button>
             <button class="text-button" id="reset-chat" type="button" hidden data-copy="reset">清空</button>
           </div>
         </div>
         <div id="chat-messages" class="chat-log" role="log" aria-label="对话消息" hidden></div>
+        <div class="chat-composer-controls">
+          <button class="voice-toggle" id="read-latest" type="button" aria-pressed="false" hidden>
+            <span data-icon="speaker"></span><span id="read-latest-text">听小武说</span>
+          </button>
+            <button class="voice-toggle" id="voice-auto" type="button" aria-pressed="true" aria-label="回答自动播报">
+              <span data-icon="speaker"></span><span id="voice-auto-text">自动播报开</span>
+            </button>
+          <span class="voice-read-status" id="read-latest-status" role="status"></span>
+        </div>
         <form id="chat-form" class="field-row" aria-labelledby="chat-title">
           <label for="chat-input" class="sr-only" data-copy="ask">问小武</label>
           <button class="voice-microphone" id="voice-microphone" type="button" aria-label="按住说话，或轻点开始语音输入" aria-describedby="voice-status" aria-pressed="false">

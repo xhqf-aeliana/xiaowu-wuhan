@@ -17,7 +17,7 @@ const xiaowuVoiceClips = {
 };
 const xiaowuSilentClip = '../assets/audio/quiet.wav';
 
-function createVoicePlayback({ buttonLabel, notify }) {
+function createVoicePlayback({ buttonLabel, notify, onChange }) {
   const media = new Audio();
   media.preload = 'none';
   const synthesizer = window.speechSynthesis;
@@ -26,7 +26,7 @@ function createVoicePlayback({ buttonLabel, notify }) {
   // Prefer bundled Mandarin recordings; free-form answers can use device speech.
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   const localMandarin = Boolean(/^https?:$/.test(location.protocol) && window.Worker &&
-    window.WebAssembly && window.DecompressionStream && AudioContext);
+    window.WebAssembly && AudioContext);
   const canRead = (clip, locale) =>
     (usesMandarin(locale) && (Object.hasOwn(xiaowuVoiceClips, clip) || localMandarin)) || canSynthesize;
   let context, worker;
@@ -39,6 +39,7 @@ function createVoicePlayback({ buttonLabel, notify }) {
     const label = buttonLabel(item.locale, playing);
     item.button.setAttribute('aria-pressed', String(playing));
     item.button.querySelector('[data-voice-read-label]').textContent = label;
+    onChange?.();
   }
 
   function stop() {
@@ -99,7 +100,7 @@ function createVoicePlayback({ buttonLabel, notify }) {
   function fail(item) {
     if (current !== item) return;
     stop();
-    notify(item.locale);
+    notify(item.locale, item.button);
   }
 
   function speakLocally(item, onFailure = () => fail(item)) {
@@ -198,7 +199,10 @@ function createVoicePlayback({ buttonLabel, notify }) {
   }
 
   function play(item, toggle = false) {
-    if (!item.loadAudio && !canRead(item.clip, item.locale)) return;
+    if (!item.loadAudio && !canRead(item.clip, item.locale)) {
+      if (toggle) notify(item.locale, item.button, true);
+      return;
+    }
     const same = item.button && current?.button === item.button;
     stop();
     if (toggle && same) return;

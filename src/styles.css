@@ -213,6 +213,13 @@ main:focus, .view h1:focus { outline: none; }
 }
 #chat-input:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
 .chat-actions-top { display: flex; align-items: center; gap: .35rem; }
+.chat-composer-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; margin-top: .45rem; }
+.chat-answer-audio { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .65rem; margin-bottom: .4rem; }
+.chat-answer-audio .voice-read { min-height: 44px; padding: .35rem .6rem; border: 1px solid #cbd8bd;
+  border-radius: .6rem; background: #e8efdb; color: #224635; }
+.chat-answer-audio .voice-read[aria-pressed="true"] { background: #37644c; color: #fffef4; }
+.voice-read-status { flex-basis: 100%; font-size: .8rem; }
+.voice-read-status:empty { display: none; }
 .voice-toggle, .voice-microphone {
   display: inline-flex;
   align-items: center;

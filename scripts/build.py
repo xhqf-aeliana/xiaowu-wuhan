@@ -1,6 +1,7 @@
 """Build the Wuhan guide. Cloudflare Pages gets a lighter homepage; local builds stay portable."""
 
 import base64
+import gzip
 import json
 import os
 from pathlib import Path
@@ -74,8 +75,22 @@ def build():
 
     # Fetch the Mandarin engine on first use, not during initial page load.
     for asset in (ROOT / "assets" / "tts").rglob("*"):
-        if asset.is_file():
+        if asset.is_file() and asset.suffix != ".gz" and asset.name != "manifest.json":
             publish_asset(asset.relative_to(ROOT / "assets"))
+    # Use raw dictionaries so webviews without a browser-side gzip API can speak.
+    data_path = Path("tts/spellophone-0.2.1/espeak-ng-data")
+    source_data = ROOT / "assets" / data_path
+    public_data = DIST / data_path
+    public_data.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((source_data / "manifest.json").read_text(encoding="utf-8"))
+    manifest["encoding"] = "identity"
+    manifest["dictionaries"] = {lang: manifest["dictionaries"][lang] for lang in ("en", "cmn")}
+    for entry in (manifest["core"], *manifest["dictionaries"].values()):
+        compressed = entry["file"]
+        entry["file"] = compressed.removesuffix(".gz") + ".bin" if not compressed.endswith(".bin.gz") else compressed.removesuffix(".gz")
+        with gzip.open(source_data / compressed, "rb") as f:
+            (public_data / entry["file"]).write_bytes(f.read())
+    (public_data / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
     if hosted:
         # Route only the two chat endpoints through Pages Functions, never static media.

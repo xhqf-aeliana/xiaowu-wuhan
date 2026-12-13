@@ -173,7 +173,13 @@
   let mapConversation;
   const playback = createVoicePlayback({
     buttonLabel: (locale, playing) => langs[locale].chat[playing ? 7 : 6],
-    notify: locale => announce(xiaowuVoiceText[locale].playbackRetry)
+    onChange: updateLatestVoice,
+    notify(locale, button, unavailable) {
+      const status = button?.parentElement.querySelector('[data-voice-read-status]');
+      const copy = xiaowuVoiceText[locale];
+      if (status) status.textContent = unavailable ? copy.playbackUnavailable || copy.playbackRetry : copy.playbackRetry;
+      updateLatestVoice();
+    }
   });
   const voiceInput = createVoiceInput({
     button: $('voice-microphone'),
@@ -716,8 +722,19 @@
     $('voice-auto-text').textContent = autoSpeech ? copy.audioOn : copy.audioOff;
   }
 
+  function updateLatestVoice() {
+    const latest = chatLog.lastElementChild?.querySelector('[data-read-reply]');
+    const playing = latest?.getAttribute('aria-pressed') === 'true';
+    $('read-latest').hidden = !latest;
+    $('read-latest-status').textContent = latest?.parentElement.querySelector('[data-voice-read-status]').textContent || '';
+    $('read-latest').setAttribute('aria-pressed', String(playing));
+    $('read-latest-text').textContent = latest?.querySelector('[data-voice-read-label]').textContent || langs[lang].chat[6];
+  }
+
   function readReply(button, toggle = false) {
     const answer = button.closest('.chat-answer');
+    button.parentElement.querySelector('[data-voice-read-status]').textContent = '';
+    updateLatestVoice();
     const generated = answer.querySelector('.chat-reply-text')?.textContent;
     const lines = generated ? generated.split('\n').filter(Boolean)
       : [...answer.querySelectorAll(':scope > p')].map(element => element.textContent);
@@ -733,7 +750,8 @@
 
   function audioButton(locale) {
     return '<button class="text-button voice-read" type="button" data-read-reply aria-pressed="false">' +
-      icon('speaker') + '<span data-voice-read-label>' + escapeHtml(langs[locale].chat[6]) + '</span></button>';
+      icon('speaker') + '<span data-voice-read-label>' + escapeHtml(langs[locale].chat[6]) + '</span></button>' +
+      '<span class="voice-read-status" role="status" data-voice-read-status></span>';
   }
 
   function mountTurn(question, locale) {
@@ -751,6 +769,7 @@
     $('reset-chat').hidden = false;
     $('chat-prompts').hidden = true;
     chatLog.append(turn);
+    updateLatestVoice();
     if (chatLog.childElementCount > 8) {
       const earliest = chatLog.firstElementChild;
       if (playback.isPlayingWithin(earliest)) stopReading();
@@ -776,6 +795,11 @@
     activeChat = null;
     setChatBusy(false);
     job.answer.removeAttribute('aria-busy');
+    // Always show a manual control for a spoken answer, even before capabilities are known.
+    if (job.text.trim()) {
+      job.answer.insertAdjacentHTML('afterbegin', '<div class="chat-answer-audio">' + audioButton(job.locale) + '</div>');
+      updateLatestVoice();
+    }
     if (!notice) return;
     if (job.text) {
       const note = document.createElement('p');
@@ -885,7 +909,7 @@
     const tripActions = response.plan ? savedTripActions(job, response.plan) : '';
     job.answer.innerHTML = '<h3>' + escapeHtml(response.title) + '</h3>' +
       response.paragraphs.map(text => '<p>' + escapeHtml(text) + '</p>').join('') +
-      '<div class="actions">' + next + tripActions + (playback.canRead(response.clip, job.locale) ? audioButton(job.locale) : '') + '</div>';
+      '<div class="actions">' + next + tripActions + '</div>';
     if (response.placeCards || response.sources?.length) {
       showLiveActions(job, { places: response.placeCards ? response.places.map(place => place.id) : [],
         sources: response.sources, saved: true });
@@ -931,7 +955,6 @@
         escapeHtml(langs[job.locale].entries[feature[result.feature]][0]) + ' ↗</a>');
     }
     if (result.voice && job.locale.startsWith('zh')) job.answer.setAttribute('data-live-voice', '');
-    if (!result.saved && (job.answer.hasAttribute('data-live-voice') || playback.canRead('', job.locale))) actions.push(audioButton(job.locale));
     const sources = Array.isArray(result.sources) ? result.sources.filter(source => typeof source?.name === 'string').slice(0, 3) : [];
     const references = sources.length ? '<details class="chat-sources"><summary>' + escapeHtml(language.sources) + '</summary>' +
       sources.map(source => {
@@ -1097,6 +1120,12 @@
     voiceInput.cancel();
     applyLanguage();
   });
+  $('read-latest').addEventListener('click', () => {
+    const button = chatLog.lastElementChild?.querySelector('[data-read-reply]');
+    if (!button) return;
+    voiceInput.cancel();
+    readReply(button, true);
+  });
   $('voice-auto').addEventListener('click', () => {
     autoSpeech = !autoSpeech;
     saveLocal(autoSpeechKey, autoSpeech);
@@ -1146,6 +1175,7 @@
     history = [];
     recentMap = { places: [] };
     chatLog.replaceChildren();
+    updateLatestVoice();
     chatLog.hidden = $('reset-chat').hidden = true;
     $('chat-prompts').hidden = false;
     $('chat-input').focus({ preventScroll: true });

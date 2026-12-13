@@ -11,7 +11,8 @@ const xiaowuVoiceText = {
     empty: '再说一遍，或直接输入问题。', draft: '识别文字已放入输入框，确认后可发送。',
     service: '语音识别暂时不可用，可以直接输入问题。',
     audioOn: '自动播报开', audioOff: '自动播报关', audioToggle: '回答自动播报',
-    playbackRetry: '语音加载失败，点「听小武说」可重试。'
+    playbackRetry: '暂时没有播出，点「听小武说」可重试。',
+    playbackUnavailable: '这个浏览器不支持播放，请用系统浏览器打开小武。'
   },
   'zh-TW': {
     hint: '按住說話，鬆手提問，向上滑以取消。輕點也可開始。',
@@ -23,7 +24,8 @@ const xiaowuVoiceText = {
     empty: '請再說一次，或直接輸入問題。', draft: '識別文字已放入輸入框，確認後可送出。',
     service: '語音辨識暫時不可用，可以直接輸入問題。',
     audioOn: '自動播報開', audioOff: '自動播報關', audioToggle: '回答自動播報',
-    playbackRetry: '語音載入失敗，點「聽小武說」可重試。'
+    playbackRetry: '暫時沒有播出，點「聽小武說」可重試。',
+    playbackUnavailable: '這個瀏覽器不支援播放，請使用系統瀏覽器開啟小武。'
   },
   'en-US': {
     hint: 'Hold to talk and release to ask. Slide up to cancel. You can also tap to start.',
