@@ -702,7 +702,7 @@
           '可以直接点地点上图，也可以问我「第二个怎么去？」。'
         ],
         places: ['m-yct', 'm-eastlake', 'm-lihuangpi'].map(id => placeById.get(id)).filter(Boolean),
-        placeCards: true, href: '#travel', action: '按时间排个行程'
+        placeCards: true, clip: 'wuhan', href: '#travel', action: '按时间排个行程'
       };
     }
     if (!/武[汉漢]|wuhan|漢口|汉口|湖北|江城|三镇|三鎮|우한/.test(query)) return null;
@@ -1000,6 +1000,12 @@
     narrateAutomatically(job.answer);
   }
 
+  function hasOriginalGuideClip(question) {
+    const q = normalize(question).replace(/[。！!?？]+$/u, '').trim();
+    // Only route exact introductory questions here; nuanced questions still use live chat.
+    return /^(?:武汉(?:有什么好玩的?|有什么景点|旅游|怎么玩|怎么逛)|第一次去武汉|第一次来武汉|周一带长辈去哪里|周一怎么逛武汉|智民里|光谷创新天地|武汉社区|黄鹤楼(?:公园)?|湖北省博物馆|东湖(?:听涛)?|黎黄陂路|江汉关(?:博物馆)?|saig赛程|什么是spu)$/u.test(q);
+  }
+
   async function ask(question, spoken = false, transitPlace = null) {
     const clean = question.trim().slice(0, 600);
     if (!clean) return;
@@ -1021,6 +1027,13 @@
       showMapAnswer(job, interpreted, { mode: 'place', places: [transitPlace], text: visit.transit || transitPlace.metro,
         sources: visit.sources });
       return;
+    }
+    if (job.locale === 'zh-CN' && hasOriginalGuideClip(interpreted)) {
+      const guide = replyFor(interpreted);
+      if (guide?.clip && playback.canRead(guide.clip, job.locale)) {
+        showSavedAnswer(job, guide);
+        return;
+      }
     }
     const mapRequest = resolveChatMap(interpreted, recentMap, text => referencedPlaces(text, true));
     const asksMore = /顺便|順便|另外问|另外問|[，,。；;]\s*(?:还想|還想|再告诉|再告訴|今天|明天|几点|幾點|门票|門票|怎么|怎麼|what\b|when\b|how\b|also\b)/i.test(interpreted);

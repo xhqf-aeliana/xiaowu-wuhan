@@ -12,7 +12,7 @@ const xiaowuVoiceText = {
     service: '语音识别暂时不可用，可以直接输入问题。',
     audioOn: '自动播报开', audioOff: '自动播报关', audioToggle: '回答自动播报',
     playbackRetry: '暂时没有播出，点「听小武说」可重试。',
-    playbackUnavailable: '这个浏览器不支持播放，请用系统浏览器打开小武。'
+    playbackUnavailable: '这条回复没有小武原声，可以先看文字。'
   },
   'zh-TW': {
     hint: '按住說話，鬆手提問，向上滑以取消。輕點也可開始。',
@@ -25,7 +25,7 @@ const xiaowuVoiceText = {
     service: '語音辨識暫時不可用，可以直接輸入問題。',
     audioOn: '自動播報開', audioOff: '自動播報關', audioToggle: '回答自動播報',
     playbackRetry: '暫時沒有播出，點「聽小武說」可重試。',
-    playbackUnavailable: '這個瀏覽器不支援播放，請使用系統瀏覽器開啟小武。'
+    playbackUnavailable: '這則回覆沒有小武原聲，可以先看文字。'
   },
   'en-US': {
     hint: 'Hold to talk and release to ask. Slide up to cancel. You can also tap to start.',
