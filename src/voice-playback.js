@@ -23,7 +23,8 @@ function createVoicePlayback({ buttonLabel, notify }) {
   const synthesizer = window.speechSynthesis;
   const canSynthesize = Boolean(synthesizer && window.SpeechSynthesisUtterance);
   const usesMandarin = locale => locale.startsWith('zh');
-  const canRead = (clip, locale) => usesMandarin(locale) ? Object.hasOwn(xiaowuVoiceClips, clip) : canSynthesize;
+  // Prefer bundled Mandarin recordings; free-form answers can use device speech.
+  const canRead = (clip, locale) => (usesMandarin(locale) && Object.hasOwn(xiaowuVoiceClips, clip)) || canSynthesize;
   let current;
   let primed = false;
 
