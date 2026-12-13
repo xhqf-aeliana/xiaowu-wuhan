@@ -53,3 +53,14 @@ test('provider errors do not disclose response metadata', async () => {
   assert.equal(result.status, 503);
   assert.deepEqual(await result.json(), { error: 'model_unavailable' });
 });
+
+test('generic retrieval tags do not attach unrelated map cards', async () => {
+  const question = '下雨天想少走路，武汉博物馆、江汉关博物馆选一个？';
+  assert(retrieve(index, question, []).some(record => record.place === 'm-whmuseum'));
+  const env = { XIAOWU_AI_ENABLED: '1', AI: {
+    async run() { return { choices: [{ message: { content: '下雨天想少走路，可以考虑江汉关博物馆。' } }] }; }
+  } };
+  const result = await invoke(buildRequest({ question }), env);
+  const done = (await result.text()).trim().split('\n').map(JSON.parse).at(-1);
+  assert.deepEqual(done.places, ['m-jianghanguan']);
+});
