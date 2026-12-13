@@ -951,8 +951,9 @@
   function displayChatMode(mode) {
     chatMode = mode;
     const copy = xiaowuChatText[lang];
-    $('chat-offline').textContent = mode.retry ? copy.reconnecting : copy.offline;
-    $('chat-offline').hidden = mode.chat;
+    const privacyNotice = '在线问答会将本次问题和最近对话发送给模型，请勿输入敏感信息。';
+    $('chat-offline').textContent = mode.online && lang === 'zh-CN' ? privacyNotice : mode.retry ? copy.reconnecting : copy.offline;
+    $('chat-offline').hidden = mode.chat && !(mode.online && lang === 'zh-CN');
   }
 
   async function showMapAnswer(job, question, request) {
@@ -1021,6 +1022,15 @@
     const mode = await reception.status();
     if (activeChat !== job) return;
     displayChatMode(mode);
+    // Keep deterministic, editable itinerary cards for the short planner commands.
+    if (mode.chat && !mapRequest && (parseTrip(normalize(interpreted), latestChatTrip)?.revised ||
+        /^规划武汉[一二两三12３3][日天]行程[。！？!?]?$/u.test(interpreted))) {
+      const structured = replyFor(grounded);
+      if (structured?.trip) {
+        showSavedAnswer(job, structured);
+        return;
+      }
+    }
     if (!mode.chat) {
       if (mapRequest) showMapAnswer(job, interpreted, mapRequest);
       else savedReply();

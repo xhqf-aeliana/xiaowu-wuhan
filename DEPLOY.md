@@ -5,6 +5,14 @@
 - Cloudflare Pages 首页按需加载图片与语音；`saig_receptionist_workbench.html` 保留为可单独打开的离线版。本地默认构建也保留完整单文件。
 - 正式站当前可使用内置导览、路线、基本聊天和已收录问答。自由问答依赖另行配置的同源在线服务；不应把 HTML 回退响应当成 API 健康检查成功。
 
+## 接通在线模型
+
+正式站的自由问答使用 Pages Functions。确认 Cloudflare 账号为 Workers Free 后，在小武 Pages 项目的 **Production → Bindings** 添加名为 **AI** 的 Workers AI 绑定，在 Production 变量设 `XIAOWU_AI_ENABLED=1`，再重新部署当前 GitHub 版本。不要在浏览器或 GitHub 存入 API Key，也不要为了启用而升级付费。若该账号使用 Workers Paid，应先批准独立费用上限及相应保护，不要直接开放匿名调用。
+
+先访问 `/api/chat/health`，确认是 JSON 且 `chat: true`。再在正式站连续提两个非预设问题验收。免费额度耗尽、未绑定或模型出错时，网页仍可退回内置导览。停用时删除启用变量并重新部署。在线模型接收本次问题和最近对话，用户不应在聊天中提交敏感信息。
+
+后端离线检查（不调用模型、不产生用量）：`node --test scripts/test_chat_backend.mjs`。
+
 ## 改动验证
 
 ```shell

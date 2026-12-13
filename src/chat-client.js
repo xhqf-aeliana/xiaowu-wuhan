@@ -122,7 +122,7 @@ function createReceptionClient() {
         if (response.status >= 500) return { chat: false, retry: true };
         if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return { chat: false };
         const result = await response.json();
-        return { chat: result?.chat === true, voice: result?.voice === true };
+        return { chat: result?.chat === true, voice: result?.voice === true, online: result?.online === true };
       })
       .catch(() => ({ chat: false, retry: true }))
       .then(result => {

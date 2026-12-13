@@ -73,6 +73,10 @@ def build():
         copyfile(ROOT / "assets" / relative, target)
 
     if hosted:
+        # Route only the two chat endpoints through Pages Functions, never static media.
+        (DIST / "_routes.json").write_text(json.dumps({
+            "version": 1, "include": ["/api/chat", "/api/chat/health"], "exclude": []
+        }), encoding="utf-8")
         # Leave media as real URLs so the browser can load only what is visible or played.
         def served_asset(match):
             return "./" + relative_asset(match).as_posix()
